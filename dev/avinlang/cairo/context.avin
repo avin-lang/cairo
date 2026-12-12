@@ -361,3 +361,116 @@ class Context
   // The font drawing text now: a handle of its own on it.
   @c("cairo_scaled_font_t *cairo_get_scaled_font(cairo_t *self)", borrowed)
   scaledFont() -> ScaledFont
+
+  // Draws text with `font` from now on: its face, font matrix and options replace the context's.
+  // A font made for another transform than the context's is a failure the context keeps.
+  @c("void cairo_set_scaled_font(cairo_t *self, const cairo_scaled_font_t *scaled_font)")
+  setScaledFont(font: ScaledFont)
+
+  // Paints the source everywhere inside the clip, faded by `alpha` from 0 to 1.
+  @c("void cairo_paint_with_alpha(cairo_t *self, double alpha)")
+  paintWithAlpha(alpha: real)
+
+  // Begins a new piece of the path that has no current point, so an `arc` after it starts at its own
+  // beginning rather than with a line from where the path was.
+  @c("void cairo_new_sub_path(cairo_t *self)")
+  newSubPath()
+
+  // Adds an arc of the circle about (`xc`, `yc`) from `angle1` to `angle2`, in radians, turning from
+  // the positive y axis towards the positive x axis: the way `arc` does not turn.
+  @c("void cairo_arc_negative(cairo_t *self, double xc, double yc, double radius, double angle1, double angle2)")
+  arcNegative(xc: real, yc: real, radius: real, angle1: real, angle2: real)
+
+  // Begins a new piece of the path (`dx`, `dy`) from the current point. With no current point it is
+  // a failure the context keeps.
+  @c("void cairo_rel_move_to(cairo_t *self, double dx, double dy)")
+  relMoveTo(dx: real, dy: real)
+
+  // Adds a line to the point (`dx`, `dy`) from the current point. With no current point it is a
+  // failure the context keeps.
+  @c("void cairo_rel_line_to(cairo_t *self, double dx, double dy)")
+  relLineTo(dx: real, dy: real)
+
+  // Adds a cubic Bezier curve whose control points and end are given from the current point. With
+  // no current point it is a failure the context keeps.
+  @c("void cairo_rel_curve_to(cairo_t *self, double dx1, double dy1, double dx2, double dy2, double dx3, double dy3)")
+  relCurveTo(dx1: real, dy1: real, dx2: real, dy2: real, dx3: real, dy3: real)
+
+  // The longest a mitered join may be, in line widths, before it is drawn as a bevel; 10 to begin
+  // with.
+  @c("void cairo_set_miter_limit(cairo_t *self, double limit)")
+  setMiterLimit(limit: real)
+
+  @c("double cairo_get_miter_limit(cairo_t *self)")
+  miterLimit() -> real
+
+  // How far, in device units, the lines a curve is drawn as may lie from it; 0.1 to begin with.
+  @c("void cairo_set_tolerance(cairo_t *self, double tolerance)")
+  setTolerance(tolerance: real)
+
+  @c("double cairo_get_tolerance(cairo_t *self)")
+  tolerance() -> real
+
+  // Replaces the matrix that scales the font's units to user units: `setFontSize(s)` sets it to a
+  // scale by `s`, and any other matrix slants, stretches or flips the text.
+  @c("void cairo_set_font_matrix(cairo_t *self, const cairo_matrix_t *matrix)")
+  setFontMatrix(matrix: Matrix)
+
+  // The matrix that scales the font's units to user units.
+  @c("void cairo_get_font_matrix(cairo_t *self, out cairo_matrix_t *matrix)")
+  fontMatrix() -> Matrix
+
+  // Paints the source through the alpha of `pattern`: where the pattern is opaque the source is
+  // painted, and where it is transparent nothing is.
+  @c("void cairo_mask(cairo_t *self, cairo_pattern_t *pattern)")
+  mask(pattern: Pattern)
+
+  // Paints the source through the alpha of `surface`, placed with its corner at (`x`, `y`).
+  @c("void cairo_mask_surface(cairo_t *self, cairo_surface_t *surface, double surface_x, double surface_y)")
+  maskSurface(surface: Surface, x: real, y: real)
+
+  // Draws from now on into a group, a surface of its own, until `popGroup` or `popGroupToSource`
+  // ends it. Groups nest, and each is ended by its own pop; `save` and `restore` are part of the
+  // pair, so what the group set on the context is undone when it is popped.
+  @c("void cairo_push_group(cairo_t *self)")
+  pushGroup()
+
+  // Begins a group holding `content` only: `Alpha` for a group that will be a mask.
+  @c("void cairo_push_group_with_content(cairo_t *self, cairo_content_t content)")
+  pushGroupWithContent(content: Content)
+
+  @c("cairo_pattern_t *cairo_pop_group(cairo_t *self)")
+  private popGroupRaw() -> Pattern
+
+  // Ends the group begun last and answers what was drawn into it as a pattern. With no group begun
+  // it is `Err`, and a failure the context keeps.
+  popGroup() -> Result[Pattern, CairoError] = patternChecked(popGroupRaw())
+
+  // Ends the group begun last and makes what was drawn into it the source. With no group begun it
+  // is a failure the context keeps.
+  @c("void cairo_pop_group_to_source(cairo_t *self)")
+  popGroupToSource()
+
+  // The surface drawing goes to now: the innermost group's, or the context's own surface outside
+  // any group. A handle of its own on it.
+  @c("cairo_surface_t *cairo_get_group_target(cairo_t *self)", borrowed)
+  groupTarget() -> Surface
+
+  @c(
+    "void cairo_show_text_glyphs(cairo_t *self, const char *utf8, int utf8_len, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, const cairo_text_cluster_t *clusters, length(clusters) int num_clusters, cairo_text_cluster_flags_t cluster_flags)"
+  )
+  private showTextGlyphsRaw(
+      utf8: string,
+      length: int,
+      glyphs: Array[Glyph],
+      clusters: Array[TextCluster],
+      flags: int
+  )
+
+  // Draws the glyphs as `showGlyphs` does, and tells a surface that keeps text, as a PDF does, that
+  // they draw `text`: the clusters, in order, say how many of the text's bytes each run of glyphs
+  // draws, from the text's end where `backward`, so the text can be searched and copied. Clusters
+  // that do not cover the text's bytes and the glyphs each exactly once are a failure the context
+  // keeps, `InvalidClusters`.
+  showTextGlyphs(text: string, glyphs: Array[Glyph], clusters: Array[TextCluster], backward: bool = false) =
+    showTextGlyphsRaw(text, -1, glyphs, clusters, if backward then clusterBackward else 0)

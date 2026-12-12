@@ -96,6 +96,14 @@ radialGradient(
 ) -> Result[Pattern, CairoError] =
   patternChecked(radialRaw(cx0, cy0, radius0, cx1, cy1, radius1))
 
+@c("cairo_pattern_t *cairo_pattern_create_for_surface(cairo_surface_t *surface)")
+private surfacePatternRaw(surface: Surface) -> Pattern
+
+// A pattern painting what `surface` holds, its corner at the origin of the pattern's own space;
+// `setMatrix` places and scales it, and `setExtend` says what lies outside it. The pattern holds
+// the surface by Cairo's count. A surface in error is `Err`.
+surfacePattern(surface: Surface) -> Result[Pattern, CairoError] = patternChecked(surfacePatternRaw(surface))
+
 // A pattern just made, or the failure it holds, the pattern closed.
 private patternChecked(made: Pattern) -> Result[Pattern, CairoError] = made.status() match
   Err(e) ->

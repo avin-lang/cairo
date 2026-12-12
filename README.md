@@ -7,10 +7,11 @@ when the program is built.
 
 ## Installing Cairo
 
-The package finds Cairo with `pkg-config` (the modules `cairo`, `cairo-pdf` and `cairo-svg`):
+The package finds Cairo with `pkg-config` (the modules `cairo`, `cairo-pdf`, `cairo-svg` and
+`cairo-ft`), and FreeType through the `freetype` package (the module `freetype2`):
 
-- macOS: `brew install cairo`
-- Debian and Ubuntu: `apt install libcairo2-dev`
+- macOS: `brew install cairo freetype`
+- Debian and Ubuntu: `apt install libcairo2-dev libfreetype-dev`
 
 ## Using it
 
@@ -18,7 +19,7 @@ The package needs Avin 0.0.18 or later. Name it in your package's `avin.hocon`:
 
 ```hocon
 dependencies {
-  cairo { git = "github.com/avin-lang/cairo", version = "0.1.0" }
+  cairo { git = "github.com/avin-lang/cairo", version = "0.1.1" }
 }
 ```
 
@@ -108,6 +109,20 @@ main()
   `ctm` and `scaleMatrix`; and turning text into glyphs, `textToGlyphs(text, x, y)` answering the
   glyphs ready for `showGlyphs`, and `textToGlyphsAndClusters` a `ShapedText` that adds the
   `TextCluster`s mapping them back to the text's bytes and whether they run backward.
+- **FreeType faces**: `fontFace(face, loadFlags)` makes a font face from a `Face` of the
+  [`freetype`](https://github.com/avin-lang/freetype) package, which this package depends on, so a
+  glyph's `index` is the face's own glyph index and text shaped against the face is drawn by
+  `showGlyphs` as shaped. The font face keeps the `Face` for as long as Cairo has it, whichever of a
+  context, a scaled font or the handle lets go last. `showTextGlyphs(text, glyphs, clusters,
+  backward)` draws glyphs and tells a PDF the text they draw; `setScaledFont`, `setFontMatrix` and
+  `fontMatrix` choose the font on a context; and font options' `setVariations("wght=600")`,
+  `variations` and `clearVariations` draw a variable font along its axes.
+- **Masks, groups and surface patterns**: `mask(pattern)` and `maskSurface(surface, x, y)`;
+  `pushGroup`, `pushGroupWithContent`, `popGroup` (a `Pattern`), `popGroupToSource` and
+  `groupTarget`; `paintWithAlpha`; and `surfacePattern(surface)`.
+- **More of the path and the line**: `newSubPath`, `arcNegative`, `relMoveTo`, `relLineTo` and
+  `relCurveTo`; `setMiterLimit` and `miterLimit`; `setTolerance` and `tolerance`; and a surface's
+  `setDeviceScale`, `deviceScale`, `setDeviceOffset` and `deviceOffset`.
 - **Recording surfaces**: `recordingSurface(content, extents)` (unbounded for `None`), and
   `inkExtents` and `extents` on a surface.
 - **Paths**: `copyPath` and `copyPathFlat` answer a `Path` of typed `Segment`s (`MoveTo`, `LineTo`,
@@ -134,4 +149,5 @@ avin test
 
 The tests write their files into temporary directories and read them back: PNG headers for the
 size, depth and colour type of what was drawn, PNG images in memory read back pixel for pixel, and PDF and SVG documents for their headers,
-metadata, outlines, page labels and structure.
+metadata, outlines, page labels and structure. The FreeType tests draw with PT Sans and Quicksand, each
+with its SIL Open Font License beside it under `tests/fonts`.

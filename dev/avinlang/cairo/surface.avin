@@ -151,6 +151,32 @@ class Surface
     writePngStream(collect).mapErr(cairoError)?
     Ok(out.toArray())
 
+  @c("void cairo_surface_set_device_scale(cairo_surface_t *self, double x_scale, double y_scale)")
+  private setDeviceScaleRaw(x: real, y: real)
+
+  // Scales what is drawn on the surface from now on by (`x`, `y`) device units a user unit, for a
+  // surface with more pixels than units, as a high-density display's has. A scale that cannot be
+  // inverted, one of zero or one that is not a number, is `Err` and leaves the scale as it was.
+  setDeviceScale(x: real, y: real) -> Result[unit, CairoError] =
+    val area = x * y
+    if area == 0.0 || area != area || area - area != 0.0 then Err(cairoError(invalidMatrix))
+    else
+      status()?
+      setDeviceScaleRaw(x, y)
+      Ok(())
+
+  // The scale `setDeviceScale` gave; (1, 1) to begin with.
+  @c("void cairo_surface_get_device_scale(cairo_surface_t *self, out double *x_scale, out double *y_scale)")
+  deviceScale() -> (real, real)
+
+  // Moves what is drawn on the surface from now on by (`x`, `y`) device units.
+  @c("void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)")
+  setDeviceOffset(x: real, y: real)
+
+  // The offset `setDeviceOffset` gave; (0, 0) to begin with.
+  @c("void cairo_surface_get_device_offset(cairo_surface_t *self, out double *x_offset, out double *y_offset)")
+  deviceOffset() -> (real, real)
+
   @c("void cairo_surface_finish(cairo_surface_t *self)")
   private finishRaw()
 
@@ -284,6 +310,9 @@ private recordingSurfaceRaw(content: Content, extents: Option[Rectangle]) -> Sur
 // unbounded for `None`. It holds `content`.
 recordingSurface(content: Content = ColorAlpha, extents: Option[Rectangle] = None) -> Result[Surface, CairoError] =
   checked(recordingSurfaceRaw(content, extents))
+
+// Cairo's `CAIRO_STATUS_INVALID_MATRIX`.
+private val invalidMatrix: int = 5
 
 // Cairo's `CAIRO_STATUS_INVALID_SIZE`.
 private val invalidSize: int = 32

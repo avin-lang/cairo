@@ -1,5 +1,7 @@
 module dev.avinlang.cairo
 
+import dev.avinlang.freetype.{Face, LoadFlags}
+
 // Fonts: the options text is rendered with, font faces, and scaled fonts, a face at a size and a
 // transform, which measure text and glyphs.
 
@@ -78,6 +80,21 @@ class FontOptions
   @c("cairo_hint_metrics_t cairo_font_options_get_hint_metrics(const cairo_font_options_t *self)")
   hintMetrics() -> HintMetrics
 
+  @c("void cairo_font_options_set_variations(cairo_font_options_t *self, const char *variations)")
+  private setVariationsRaw(variations: Option[string])
+
+  // Where a variable font is drawn along its axes: `variations` names axes by their four-letter tags
+  // with a value each, separated by commas, as `wght=600,wdth=85`. An axis the font lacks is
+  // ignored, and one not named stays at the font's default.
+  setVariations(variations: string) = setVariationsRaw(Some(variations))
+
+  // Leaves every axis at the font's default again.
+  clearVariations() = setVariationsRaw(None)
+
+  // The variations `setVariations` gave; `None` to begin with.
+  @c("const char *cairo_font_options_get_variations(cairo_font_options_t *self)")
+  variations() -> Option[string]
+
 @c("cairo_font_options_t *cairo_font_options_create(void)")
 private fontOptionsRaw() -> FontOptions
 
@@ -90,8 +107,16 @@ fontOptions() -> Result[FontOptions, CairoError] =
       Err(e)
     Ok(_) -> Ok(made)
 
-// A font face, counted by Cairo: a typeface before it has a size.
-@c(type: "cairo_font_face_t *", release: "cairo_font_face_destroy", retain: "cairo_font_face_reference")
+// A font face, counted by Cairo: a typeface before it has a size. One made from a FreeType face
+// keeps that face for as long as Cairo has the font face, whichever of a context, a scaled font or
+// this handle lets go of it last.
+@c(
+    type: "cairo_font_face_t *",
+    release: "cairo_font_face_destroy",
+    retain: "cairo_font_face_reference",
+    attach: "cairo_font_face_set_user_data(self, key, data, destroy)",
+    key: "cairo_user_data_key_t"
+)
 class FontFace
   @c("cairo_status_t cairo_font_face_status(cairo_font_face_t *self)")
   private statusRaw() -> Result[unit, int]
@@ -112,6 +137,22 @@ private toyFaceRaw(family: string, slant: FontSlant, weight: FontWeight) -> Font
 // where Cairo cannot make it.
 toyFontFace(family: string, slant: FontSlant = Upright, weight: FontWeight = Regular) -> Result[FontFace, CairoError] =
   val made = toyFaceRaw(family, slant, weight)
+  made.status() match
+    Err(e) ->
+      made.close()
+      Err(e)
+    Ok(_) -> Ok(made)
+
+@c("cairo_font_face_t *cairo_ft_font_face_create_for_ft_face(FT_Face face, int load_flags)", keeps: "face")
+private ftFontFaceRaw(face: Face, loadFlags: int) -> FontFace
+
+// The font face drawing the glyphs of the FreeType `face`, each loaded with `loadFlags`: a glyph's
+// `index` is the face's own glyph index, so text shaped against the face is drawn by `showGlyphs`
+// as shaped. Cairo draws through the face itself, setting its size and loading glyphs into its
+// slot, so a glyph loaded through `face` before Cairo drew is loaded again before it is read. The
+// font face keeps `face`. `Err` where Cairo cannot make it.
+fontFace(face: Face, loadFlags: LoadFlags = LoadFlags.default) -> Result[FontFace, CairoError] =
+  val made = ftFontFaceRaw(face, loadFlags.bits)
   made.status() match
     Err(e) ->
       made.close()

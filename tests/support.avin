@@ -82,3 +82,20 @@ pngHeader(path: string) -> string =
   assert(isPng(bytes))
   assertEq(string.fromUtf8Lossy(bytes.slice(12, 16)), "IHDR")
   s"${word(bytes, 16)}x${word(bytes, 20)} depth ${octet(bytes, 24)} colour ${octet(bytes, 25)}"
+
+// How many of an image surface's bytes are not zero: 0 for one nothing was drawn on.
+ink(surface: Surface) -> int =
+  val px = surface.pixels().getOrElse(fail("no pixel view"))
+  var n = 0
+  for i in 0 ..< px.length
+    if int(px(i)) != 0 then n += 1
+  n
+
+// The alpha of the ARGB32 pixel at (`x`, `y`), from 0 to 255.
+alphaAt(surface: Surface, x: int, y: int) -> int =
+  val stride = surface.stride()
+  val px = surface.pixels().getOrElse(fail("no pixel view"))
+  int(px(y * stride + x * 4 + 3))
+
+// Whether `needle` occurs in `bytes`.
+holds(bytes: Array[byte], needle: string) -> bool = string.fromUtf8Lossy(bytes).contains(needle)

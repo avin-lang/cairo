@@ -1,10 +1,11 @@
 package {
   name = "cairo"
-  version = "0.1.0"
+  version = "0.1.1"
   description = "Cairo 1.18 for Avin: image, PDF and SVG surfaces, paths, transforms and gradients"
 }
 
 dependencies {
+  freetype { git = "github.com/avin-lang/freetype", rev = "6a73d73836d1cd2d1738009caf9309d2bfae01a9" }
 }
 
 c-libraries {
@@ -22,5 +23,10 @@ c-libraries {
     pkg-config = "cairo-svg"
     headers    = ["<cairo-svg.h>"]
     install    = "Cairo 1.18 with its SVG surface: `brew install cairo`; Debian's libcairo2-dev"
+  }
+  cairo-ft {
+    pkg-config = "cairo-ft"
+    headers    = ["<cairo-ft.h>"]
+    install    = "Cairo 1.18 with its FreeType font backend: `brew install cairo`; Debian's libcairo2-dev"
   }
 }

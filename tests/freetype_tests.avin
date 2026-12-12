@@ -1,0 +1,311 @@
+module tests
+
+// Font faces made from FreeType faces: glyph ids drawn on an image and into a PDF, the FreeType face
+// kept for as long as Cairo draws with it, text given with its glyphs and clusters, and a variable
+// font drawn along its weight axis. The fonts are PT Sans and Quicksand, each with its SIL Open Font
+// License beside it under `tests/fonts`.
+import dev.avinlang.cairo.{
+  Argb32, Context, FontFace, Glyph, InvalidClusters, ScaledFont, Success, Surface, TextCluster, fontFace, fontOptions,
+  identityMatrix, imageSurface, pdfSurface, scaledFont, scalingMatrix
+}
+
+import dev.avinlang.freetype.{Face, LoadFlags, library}
+
+private val ptSansPath = "tests/fonts/pt-sans/PT_Sans-Web-Regular.ttf"
+private val quicksandPath = "tests/fonts/quicksand/Quicksand[wght].ttf"
+
+// The FreeType face of the font at `path`, opened through a library of its own.
+private open(path: string) -> Face =
+  val lib = library().getOrElse(fail("no FreeType library"))
+  lib.openFace(path).getOrElse(fail(s"cannot open $path"))
+
+// The glyphs of `text` in `face`, a glyph a character, set on a line from (`x`, `y`), `step` apart.
+private glyphsOf(face: Face, text: string, x: real, y: real, step: real) -> Array[Glyph] =
+  val out = Buffer[Glyph]()
+  var at = x
+  for c in text.chars
+    out.append(Glyph(long(face.charIndex(c)), at, y))
+    at += step
+  out.toArray()
+
+// A font face of PT Sans whose FreeType face is out of the caller's reach.
+private ptSansFace() -> FontFace = made(fontFace(open(ptSansPath)))
+
+// A context on `surface` drawing with PT Sans 24 units high, nothing else holding the faces.
+private ptSansContext(surface: Surface) -> Context =
+  val cr = made(surface.context())
+  cr.setFontFace(ptSansFace())
+  cr.setFontSize(24)
+  cr
+
+@test("glyph ids of a FreeType face are drawn on an image")
+glyphsOnImage()
+  val face = open(ptSansPath)
+  val surface = made(imageSurface(Argb32, 120, 40))
+  val cr = made(surface.context())
+  cr.setFontFace(made(fontFace(face)))
+  cr.setFontSize(24)
+  assertEq(ink(surface), 0)
+  val glyphs = glyphsOf(face, "Avin", 4, 30, 24)
+  assert(glyphs.forall(g -> g.index > 0))
+  cr.showGlyphs(glyphs)
+  assertEq(cr.statusKind(), Success)
+  assert(ink(surface) > 200)
+
+@test("an empty run of glyphs draws nothing and is no failure")
+emptyRun()
+  val surface = made(imageSurface(Argb32, 40, 40))
+  val cr = ptSansContext(surface)
+  cr.showGlyphs([])
+  cr.showTextGlyphs("", [], [])
+  assertEq(cr.statusKind(), Success)
+  assertEq(ink(surface), 0)
+  val extents = cr.glyphExtents([])
+  assertEq(extents.width, 0.0)
+
+@test("different glyph ids draw different pixels, and the same id the same")
+glyphsDiffer()
+  val face = open(ptSansPath)
+  val font = made(fontFace(face))
+
+  drawn(c: char) -> int =
+    val surface = made(imageSurface(Argb32, 40, 40))
+    val cr = made(surface.context())
+    cr.setFontFace(font)
+    cr.setFontSize(30)
+    cr.showGlyphs([Glyph(long(face.charIndex(c)), 4, 32)])
+    made(cr.status())
+    ink(surface)
+
+  assert(drawn('W') > drawn('i'))
+  assertEq(drawn('W'), drawn('W'))
+  assert(drawn('i') > 0)
+
+@test("the font face keeps the FreeType face: glyphs draw after every handle but the context is out of reach")
+faceKept()
+  val surface = made(imageSurface(Argb32, 60, 40))
+  val cr = ptSansContext(surface)
+  assertEq(churn(), 6000)
+  cr.showGlyphs([Glyph(36, 4, 30), Glyph(37, 30, 30)])
+  assertEq(churn(), 6000)
+  cr.showGlyphs([Glyph(38, 4, 30)])
+  assertEq(cr.statusKind(), Success)
+  assert(ink(surface) > 50)
+
+@test("a scaled font keeps the font face and its FreeType face after the font face's handle is closed")
+scaledFontKeepsFace()
+  val face = open(ptSansPath)
+  val index = long(face.charIndex('M'))
+  val font = made(fontFace(face))
+  val scaled = made(scaledFont(font, scalingMatrix(20, 20), identityMatrix(), made(fontOptions())))
+  font.close()
+  assertEq(churn(), 6000)
+  val extents = scaled.glyphExtents([Glyph(index, 0, 0)])
+  assert(extents.width > 5.0)
+  assert(extents.xAdvance > extents.width)
+  assertEq(code(scaled.status()), 0)
+
+// TODO: un-ignore when avin holds a handle kept through `attach:` by a reference of its own, so the
+// kept handle's `close()` cannot free what C still uses.
+@test(
+    "a FreeType face closed by its own handle is still the font face's to draw with",
+    ignore: "avin: close() of a handle kept through attach: frees it under the C object that keeps it"
+)
+closedFaceKept()
+  val face = open(ptSansPath)
+  val index = long(face.charIndex('M'))
+  val font = made(fontFace(face))
+  face.close()
+  assertEq(churn(), 6000)
+  val scaled = made(scaledFont(font, scalingMatrix(20, 20), identityMatrix(), made(fontOptions())))
+  assert(scaled.glyphExtents([Glyph(index, 0, 0)]).width > 5.0)
+
+@test("font faces made, used and dropped in turn are collected without harm")
+facesInTurn()
+  var total = 0
+  for i in 0 ..< 12
+    val surface = made(imageSurface(Argb32, 40, 40))
+    val cr = ptSansContext(surface)
+    cr.showGlyphs([Glyph(long(36 + i), 4, 30)])
+    made(cr.status())
+    total += ink(surface)
+    assertEq(churn(), 6000)
+  assert(total > 0)
+
+@test("two font faces of one FreeType face both draw, and the face is kept through the second")
+sameFaceTwice()
+  val face = open(ptSansPath)
+  val index = long(face.charIndex('g'))
+  val first = made(fontFace(face))
+  val second = made(fontFace(face))
+  first.close()
+  assertEq(churn(), 6000)
+  val surface = made(imageSurface(Argb32, 40, 40))
+  val cr = made(surface.context())
+  cr.setFontFace(second)
+  cr.setFontSize(24)
+  cr.showGlyphs([Glyph(index, 4, 24)])
+  made(cr.status())
+  assert(ink(surface) > 0)
+
+@test("load flags reach the font face: unhinted and hinted outlines are both drawn")
+loadFlagsGiven()
+  val face = open(ptSansPath)
+  val index = long(face.charIndex('H'))
+  for flags in [LoadFlags.default, LoadFlags.noHinting]
+    val surface = made(imageSurface(Argb32, 40, 40))
+    val cr = made(surface.context())
+    cr.setFontFace(made(fontFace(face, flags)))
+    cr.setFontSize(24)
+    cr.showGlyphs([Glyph(index, 4, 30)])
+    made(cr.status())
+    assert(ink(surface) > 0)
+
+@test("the FreeType face is still the caller's to use after Cairo has drawn with it")
+faceStillUsable()
+  val face = open(ptSansPath)
+  val cr = canvas(40, 40)
+  cr.setFontFace(made(fontFace(face)))
+  cr.setFontSize(24)
+  cr.showGlyphs([Glyph(long(face.charIndex('A')), 4, 30)])
+  made(cr.status())
+  assert(face.setPixelSizes(0, 16).isOk)
+  assert(face.loadChar('B').isOk)
+  assert(face.glyphCount() > 100)
+
+@test("glyphs of a FreeType face written to a PDF make a document embedding the font")
+glyphsToPdf()
+  val dir = scratch()
+  val surface = made(pdfSurface(s"$dir/glyphs.pdf", 200, 60))
+  val cr = ptSansContext(surface)
+  val face = open(ptSansPath)
+  cr.showGlyphs(glyphsOf(face, "Avin", 10, 40, 24))
+  cr.showPage()
+  made(cr.status())
+  made(surface.finish())
+  val bytes = bytesOf(s"$dir/glyphs.pdf")
+  assertEq(string.fromUtf8Lossy(bytes.slice(0, 5)), "%PDF-")
+  assert(holds(bytes, "%%EOF"))
+  assert(holds(bytes, "/FontFile"))
+  val empty = made(pdfSurface(s"$dir/blank.pdf", 200, 60))
+  val ecr = ptSansContext(empty)
+  ecr.showGlyphs([])
+  ecr.showPage()
+  made(empty.finish())
+  val blank = bytesOf(s"$dir/blank.pdf")
+  assert(!holds(blank, "/FontFile"))
+  assert(bytes.length > blank.length)
+
+@test("showTextGlyphs draws the glyphs and gives a PDF the text they draw")
+textGlyphsToPdf()
+  val dir = scratch()
+  val surface = made(pdfSurface(s"$dir/text.pdf", 200, 60))
+  val cr = ptSansContext(surface)
+  val face = open(ptSansPath)
+  val glyphs = glyphsOf(face, "fin", 10, 40, 20)
+  cr.showTextGlyphs("fin", glyphs, [TextCluster(1, 1), TextCluster(1, 1), TextCluster(1, 1)])
+  cr.showTextGlyphs("fi\u00e9", glyphs, [TextCluster(2, 2), TextCluster(2, 1)])
+  cr.showTextGlyphs("nif", glyphs, [TextCluster(1, 1), TextCluster(1, 1), TextCluster(1, 1)], true)
+  assertEq(cr.statusKind(), Success)
+  cr.showPage()
+  made(surface.finish())
+  assert(holds(bytesOf(s"$dir/text.pdf"), "/ToUnicode"))
+
+@test("showTextGlyphs draws on an image as showGlyphs does")
+textGlyphsOnImage()
+  val face = open(ptSansPath)
+  val glyphs = glyphsOf(face, "ab", 4, 30, 20)
+  val plain = made(imageSurface(Argb32, 60, 40))
+  val pcr = ptSansContext(plain)
+  pcr.showGlyphs(glyphs)
+  val told = made(imageSurface(Argb32, 60, 40))
+  val tcr = ptSansContext(told)
+  tcr.showTextGlyphs("ab", glyphs, [TextCluster(2, 2)])
+  assertEq(tcr.statusKind(), Success)
+  assert(ink(told) > 0)
+  assertEq(ink(told), ink(plain))
+
+@test("no clusters is right only for no text and no glyphs; any other mismatch is InvalidClusters")
+clustersMustCover()
+  val face = open(ptSansPath)
+  val glyphs = glyphsOf(face, "ab", 4, 30, 20)
+  val none = ptSansContext(made(imageSurface(Argb32, 60, 40)))
+  none.showTextGlyphs("ab", glyphs, [])
+  assertEq(none.statusKind(), InvalidClusters)
+  val under = ptSansContext(made(imageSurface(Argb32, 60, 40)))
+  under.showTextGlyphs("ab", glyphs, [TextCluster(1, 1)])
+  assertEq(under.statusKind(), InvalidClusters)
+  val over = ptSansContext(made(imageSurface(Argb32, 60, 40)))
+  over.showTextGlyphs("ab", glyphs, [TextCluster(2, 3)])
+  assertEq(over.statusKind(), InvalidClusters)
+  val split = ptSansContext(made(imageSurface(Argb32, 60, 40)))
+  split.showTextGlyphs("\u00e9", glyphs, [TextCluster(1, 1), TextCluster(1, 1)])
+  assertEq(split.statusKind(), InvalidClusters)
+  val textOnly = ptSansContext(made(imageSurface(Argb32, 60, 40)))
+  textOnly.showTextGlyphs("ab", [], [TextCluster(2, 0)])
+  assertEq(textOnly.statusKind(), Success)
+
+@test("font options hold variations: none until set, read back as set, and cleared")
+variationsRoundTrip()
+  val options = made(fontOptions())
+  assertEq(options.variations(), None)
+  options.setVariations("wght=600")
+  assertEq(options.variations(), Some("wght=600"))
+  options.setVariations("wght=300,wdth=85")
+  assertEq(options.variations(), Some("wght=300,wdth=85"))
+  val copy = options.copy()
+  assertEq(copy.variations(), Some("wght=300,wdth=85"))
+  assert(options.equal(copy))
+  options.setVariations("")
+  assertEq(options.variations(), Some(""))
+  options.clearVariations()
+  assertEq(options.variations(), None)
+  assert(!options.equal(copy))
+  assertEq(code(options.status()), 0)
+
+// Quicksand at 40 units with `variations`, or at its default for `None`.
+private quicksandAt(face: Face, variations: Option[string]) -> ScaledFont =
+  val options = made(fontOptions())
+  variations match
+    Some(v) -> options.setVariations(v)
+    None -> ()
+  made(scaledFont(made(fontFace(face)), scalingMatrix(40, 40), identityMatrix(), options))
+
+// The ink of the glyph `index` drawn with `font`.
+private inkOf(font: ScaledFont, index: long) -> int =
+  val surface = made(imageSurface(Argb32, 60, 60))
+  val cr = made(surface.context())
+  cr.setScaledFont(font)
+  cr.showGlyphs([Glyph(index, 6, 46)])
+  made(cr.status())
+  ink(surface)
+
+@test("a variable font is drawn along its weight axis: bolder covers more, and the default is the lightest")
+weightAxis()
+  val face = open(quicksandPath)
+  val index = long(face.charIndex('H'))
+  assert(index > 0)
+  val light = quicksandAt(face, Some("wght=300"))
+  val bold = quicksandAt(face, Some("wght=700"))
+  val plain = quicksandAt(face, None)
+  val lightInk = inkOf(light, index)
+  val boldInk = inkOf(bold, index)
+  assert(lightInk > 0)
+  assert(boldInk > lightInk)
+  assertEq(inkOf(plain, index), lightInk)
+
+@test("an axis the font lacks is ignored, and a value past the axis's end is held to it")
+weightAxisEdges()
+  val face = open(quicksandPath)
+  val index = long(face.charIndex('H'))
+  val light = inkOf(quicksandAt(face, Some("wght=300")), index)
+  val bold = inkOf(quicksandAt(face, Some("wght=700")), index)
+  assertEq(inkOf(quicksandAt(face, Some("wdth=50")), index), light)
+  assertEq(inkOf(quicksandAt(face, Some("wght=5000")), index), bold)
+  val fixed = open(ptSansPath)
+  val sIndex = long(fixed.charIndex('H'))
+  val options = made(fontOptions())
+  options.setVariations("wght=700")
+  val varied = made(scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), options))
+  val plain = made(scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), made(fontOptions())))
+  assertEq(inkOf(varied, sIndex), inkOf(plain, sIndex))

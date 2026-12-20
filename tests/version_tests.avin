@@ -9,7 +9,7 @@ import dev.avinlang.cairo.{
 versions()
   val v = version()
   assert(v >= 11800)
-  assertEq(versionString(), s"${v / 10000}.${v / 100 % 100}.${v % 100}")
+  assertEq(versionString(), s"${v / 10000}.${v / 100 rem 100}.${v rem 100}")
 
 @test("each format's stride is its row of pixels rounded up to a multiple of four bytes")
 strides()

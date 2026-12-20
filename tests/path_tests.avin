@@ -108,6 +108,6 @@ manyCopies()
   for i in 0 ..< 1000
     val p = shape()
     total += p.size()
-    if i % 100 == 0 then churn()
+    if i rem 100 == 0 then churn()
   assertEq(total, 7000)
   assertEq(shape().segments.length, 7)

@@ -36,7 +36,7 @@ private drawnIn(format: Format) -> Surface =
 
 // The colour bytes of an RGB24 image's pixels, without the byte of each that is unused.
 private colours(pixels: Array[byte]) -> Vector[byte] =
-  (0 ..< pixels.length).filter(i -> i % 4 != 3).map(i -> pixels(i)).toVector
+  (0 ..< pixels.length).filter(i -> i rem 4 != 3).map(i -> pixels(i)).toVector
 
 @test("an opaque surface reads back as RGB24 with its colours")
 opaqueFormat()
@@ -94,4 +94,4 @@ manyImages()
   val want = pixelsOf(drawn)
   for i in 0 ..< 100
     assertEq(pixelsOf(made(imageSurfaceFromPng(made(drawn.toPng())))), want)
-    if i % 10 == 0 then churn()
+    if i rem 10 == 0 then churn()

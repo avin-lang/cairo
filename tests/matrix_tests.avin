@@ -11,7 +11,7 @@ import dev.avinlang.cairo.{
 
 // Whether every field of two matrices is within 1e-6 (`near`'s tolerance).
 private nearMatrix(a: Matrix, b: Matrix) -> bool =
-  near(a.xx, b.xx) && near(a.yx, b.yx) && near(a.xy, b.xy) && near(a.yy, b.yy) && near(a.x0, b.x0) && near(a.y0, b.y0)
+  near(a.xx, b.xx) and near(a.yx, b.yx) and near(a.xy, b.xy) and near(a.yy, b.yy) and near(a.x0, b.x0) and near(a.y0, b.y0)
 
 @test("the identity matrix, and the matrices made from the six numbers, a translation, a scale and a turn")
 makers()

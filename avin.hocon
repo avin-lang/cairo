@@ -24,13 +24,6 @@ c-libraries {
     headers    = ["<cairo-svg.h>"]
     install    = "Cairo 1.18 with its SVG surface: `brew install cairo`; Debian's libcairo2-dev"
   }
-  cairo-mime {
-    pkg-config = "cairo"
-    sources    = ["c/avin_cairo_mime.c"]
-    include    = ["c"]
-    headers    = ["avin_cairo_mime.h"]
-    install    = "Cairo 1.18: `brew install cairo`; Debian's libcairo2-dev"
-  }
   cairo-ft {
     pkg-config = "cairo-ft"
     headers    = ["<cairo-ft.h>"]

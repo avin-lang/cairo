@@ -190,41 +190,6 @@ class Surface
   )
   deviceOffset() -> (real, real)
 
-  @c(
-    "cairo_status_t avin_cairo_surface_set_mime_copy(cairo_surface_t *self, const char *mime_type, const unsigned char *data, length(data) unsigned long length)"
-  )
-  private setMimeRaw(mimeType: string, data: Array[byte]) -> Result[unit, int]
-
-  // Attaches an encoded form of the surface's image to it, such as the JPEG file its pixels were
-  // decoded from (`mimeJpeg`). A PDF or SVG surface it is painted on then embeds those bytes as they
-  // are, neither encoding the pixels again nor losing any quality; other surfaces, and data that is not
-  // what its type says, use the pixels. The bytes are copied, and replace any of that type attached
-  // before. Drawing on the surface afterwards drops them, since they are its image no longer.
-  setMimeData(mimeType: string, data: Array[byte]) -> Result[unit, CairoError] =
-    setMimeRaw(mimeType, data).mapErr(cairoError)
-
-  @c("cairo_status_t avin_cairo_surface_clear_mime(cairo_surface_t *self, const char *mime_type)")
-  private clearMimeRaw(mimeType: string) -> Result[unit, int]
-
-  // Takes away the data of type `mimeType` that `setMimeData` attached; nothing if there is none.
-  clearMimeData(
-      mimeType: string
-  ) -> Result[unit, CairoError] = clearMimeRaw(mimeType).mapErr(cairoError)
-
-  @c(
-      "void cairo_surface_get_mime_data(cairo_surface_t *self, const char *mime_type, out const unsigned char **data, out unsigned long *length)",
-      bytes: "data",
-      length: "length",
-  )
-  private mimeDataRaw(mimeType: string) -> (Option[Array[byte]], long)
-
-  // A copy of the data of type `mimeType` attached to the surface; `None` if there is none.
-  mimeData(mimeType: string) -> Option[Array[byte]] = mimeDataRaw(mimeType).0
-
-  // Whether this surface, painted with one that has data of type `mimeType`, can embed the data.
-  @c("cairo_bool_t cairo_surface_supports_mime_type(cairo_surface_t *self, const char *mime_type)")
-  supportsMimeType(mimeType: string) -> bool
-
   @c("void cairo_surface_finish(cairo_surface_t *self)")
   private finishRaw()
 
@@ -468,15 +433,6 @@ data OutlineFlags(open: bool = false, bold: bool = false, italic: bool = false)
 
 private outlineFlagsCode(flags: OutlineFlags) -> int =
   (if flags.open then 1 else 0) + (if flags.bold then 2 else 0) + (if flags.italic then 4 else 0)
-
-// The types of data `Surface.setMimeData` attaches that PDF or SVG surfaces embed: JPEG, JPEG 2000 and
-// PNG images; the address of an image an SVG document links to; and a name that is the same for every
-// surface holding the same image, so that a document holds the image once.
-val mimeJpeg: string = "image/jpeg"
-val mimeJp2: string = "image/jp2"
-val mimePng: string = "image/png"
-val mimeUri: string = "text/x-uri"
-val mimeUniqueId: string = "application/x-cairo.uuid"
 
 // The parent of the top-level items of a PDF document's outline.
 val outlineRoot: int = 0

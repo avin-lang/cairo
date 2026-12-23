@@ -15,7 +15,7 @@ The package finds Cairo with `pkg-config` (the modules `cairo`, `cairo-pdf`, `ca
 
 ## Using it
 
-The package needs Avin 0.0.18 or later. Name it in your package's `avin.hocon`:
+The package needs Avin 0.0.81 or later. Name it in your package's `avin.hocon`:
 
 ```hocon
 dependencies {
@@ -58,6 +58,61 @@ draw(path: string) -> Result[unit, CairoError] =
 main()
   draw("setsourcergba.png") match
     Ok(_) -> println("wrote setsourcergba.png")
+    Err(e) -> println(s"cairo: ${e.message}")
+```
+
+## Typesetting an example
+
+A word drawn from a font file by its glyphs, in a PDF document held in memory. `showTextGlyphs` tells
+the document which text the glyphs draw, so it can be searched and copied; a group is drawn as one, here
+at a third of its strength. The program also imports the `freetype` package, which its own
+`avin.hocon` names beside `cairo`:
+
+```avin
+import avin.c.ByteView
+import avin.fs
+
+import dev.avinlang.cairo.{
+  CairoError, Glyph, Status, Success, TextCluster, fontFace, pdfSurfaceTo, scalingMatrix
+}
+
+import dev.avinlang.freetype.{Face, library}
+
+typeset(face: Face, word: string) -> Result[Array[byte], CairoError] =
+  val out = Buffer[byte]()
+
+  collect(chunk: ByteView) -> Status =
+    out.appendAll(chunk.copy())
+    Success
+
+  val pdf = pdfSurfaceTo(collect, 200, 100)?
+  val cr = pdf.context()?
+  cr.setFontFace(fontFace(face)?)
+  cr.setFontMatrix(scalingMatrix(24, 24))
+  val glyphs = Buffer[Glyph]()
+  val clusters = Buffer[TextCluster]()
+  var x = 20.0
+  for c in word.chars
+    val glyph = Glyph(long(face.charIndex(c)), x, 60)
+    glyphs.append(glyph)
+    clusters.append(TextCluster(c.toString().byteLength, 1))
+    x += cr.glyphExtents([glyph]).xAdvance
+  cr.showTextGlyphs(word, glyphs.toArray(), clusters.toArray())
+  cr.pushGroup()
+  cr.rectangle(20, 66, x - 20, 4)
+  cr.fill()
+  cr.popGroupToSource()
+  cr.paintWithAlpha(0.33)
+  cr.showPage()
+  cr.status()?
+  pdf.finish()?
+  Ok(out.toArray())
+
+main(args: Vector[string])
+  val lib = library().getOrElse(fail("no FreeType library"))
+  val face = lib.openFace(args(0)).getOrElse(fail(s"cannot open ${args(0)}"))
+  typeset(face, "Avin") match
+    Ok(pdf) -> println(s"${pdf.length} bytes, written: ${fs.writeBytes("word.pdf", pdf).isOk}")
     Err(e) -> println(s"cairo: ${e.message}")
 ```
 
@@ -123,6 +178,11 @@ main()
 - **More of the path and the line**: `newSubPath`, `arcNegative`, `relMoveTo`, `relLineTo` and
   `relCurveTo`; `setMiterLimit` and `miterLimit`; `setTolerance` and `tolerance`; and a surface's
   `setDeviceScale`, `deviceScale`, `setDeviceOffset` and `deviceOffset`.
+- **PDF documents through a function**: `pdfSurfaceTo(write, width, height)` gives `write` each run of
+  the document's bytes as an `avin.c.ByteView`, valid during the call, in place of a file. `write`
+  answers `Success`, or `WriteError` for bytes it could not take, which `finish` then answers. The
+  document is complete after `finish()`, or the surface's `close()`; one collected with neither called
+  never gets its end.
 - **Recording surfaces**: `recordingSurface(content, extents)` (unbounded for `None`), and
   `inkExtents` and `extents` on a surface.
 - **Paths**: `copyPath` and `copyPathFlat` answer a `Path` of typed `Segment`s (`MoveTo`, `LineTo`,

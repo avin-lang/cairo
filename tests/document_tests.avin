@@ -138,7 +138,7 @@ metadataText()
   made(pdf.finish())
   val text = textOf(path)
   assert(text.contains("/Author <FEFF00450064002000E9>"))
-  assert(!text.contains("/Gone"))
+  assert(not text.contains("/Gone"))
 
 @test("outline items are numbered from 1 in the order they are added, nested under their parents")
 outline()

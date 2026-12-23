@@ -67,7 +67,7 @@ pngMissingDirectory()
   val e = failure(made(imageSurface(Argb32, 4, 4)).writeToPng(s"$dir/missing/out.png"))
   assertEq(e.code, 11)
   assertEq(e.message, "error while writing to output stream")
-  assert(!fs.exists(s"$dir/missing"))
+  assert(not fs.exists(s"$dir/missing"))
 
 @test("a path holding a non-ASCII name is written as its UTF-8 bytes")
 pngUnicodePath()
@@ -91,7 +91,7 @@ finishedImage()
   val e = failure(s.writeToPng(path))
   assertEq(e.code, 12)
   assertEq(e.message, "the target surface has been finished")
-  assert(!fs.exists(path))
+  assert(not fs.exists(path))
 
 // Cairo's context holds two references to its surface, as the target it draws on and as the one it
 // was made with; the Avin context's keep holds a third.

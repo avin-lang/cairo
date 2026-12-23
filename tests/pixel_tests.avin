@@ -19,7 +19,7 @@ private paintPixel(v: MutByteView, at: int, b: int, g: int, r: int)
   v.write(at, [byte(b), byte(g), byte(r), byte(255)])
 
 // Byte `k` of an opaque blue pixel in blue, green, red, alpha order.
-private blue(k: int) -> int = if k == 0 || k == 3 then 255 else 0
+private blue(k: int) -> int = if k == 0 or k == 3 then 255 else 0
 
 // The reference program's `markdirty.png`: the squares of `setsourcergba.png` read back through the
 // view, an opaque blue block written into their top left corner, `markDirty`, and the surface painted
@@ -48,7 +48,7 @@ markDirtyReference()
     for x in 0 ..< 120
       val at = y * stride + x * 4
       for k in 0 ..< 4
-        val expected = if x < 10 && y < 10 then blue(k) else int(original(at + k))
+        val expected = if x < 10 and y < 10 then blue(k) else int(original(at + k))
         assertEq(int(out(at + k)), expected)
   made(dest.writeToPng(s"${scratch()}/markdirty.png"))
 
@@ -256,13 +256,13 @@ manySurfacesOverBlocks()
     val block = ByteBlock(4 * 16)
     val s = made(imageSurfaceOver(block, Argb32, 4, 4, 16))
     val cr = made(s.context())
-    cr.setSourceRgb(real(i % 2), 0, 1)
+    cr.setSourceRgb(real(i rem 2), 0, 1)
     cr.paint()
     s.flush()
-    assertEq(bgra(block, 0), [255, 0, i % 2 * 255, 255])
+    assertEq(bgra(block, 0), [255, 0, i rem 2 * 255, 255])
     cr.close()
     s.close()
-    if i % 50 == 0 then assertEq(churn(), 6000)
+    if i rem 50 == 0 then assertEq(churn(), 6000)
 
 @test("two surfaces over one block both see its bytes")
 twoSurfacesOneBlock()

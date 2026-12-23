@@ -19,7 +19,7 @@ The package needs Avin 0.0.81 or later. Name it in your package's `avin.hocon`:
 
 ```hocon
 dependencies {
-  cairo { git = "github.com/avin-lang/cairo", version = "0.1.1" }
+  cairo { git = "github.com/avin-lang/cairo", version = "0.1.2" }
 }
 ```
 

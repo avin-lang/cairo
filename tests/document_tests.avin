@@ -13,9 +13,7 @@ import dev.avinlang.cairo.{
 // How many times `part` occurs in `text`.
 occurrences(text: string, part: string) -> int = text.split(part).length - 1
 
-@test(
-  "each PDF version is named as its header writes it, and a restricted document's header says it"
-)
+@test("each PDF version is named as its header writes it, and a restricted document's header says it")
 pdfVersions()
   val dir = scratch()
   for (v, name) in [(V14, "1.4"), (V15, "1.5"), (V16, "1.6"), (V17, "1.7")]
@@ -47,17 +45,13 @@ pdfMissingDirectory()
   assertEq(e.code, 11)
   assertEq(e.message, "error while writing to output stream")
 
-@test(
-  "a PDF surface of no size and one of a negative size are made: Cairo leaves the page size to the caller"
-)
+@test("a PDF surface of no size and one of a negative size are made: Cairo leaves the page size to the caller")
 pdfSizes()
   val dir = scratch()
   made(made(pdfSurface(s"$dir/zero.pdf", 0, 0)).finish())
   made(made(pdfSurface(s"$dir/negative.pdf", -5, 100)).finish())
 
-@test(
-  "drawing on a finished PDF surface is the context's failure, and the document is left as it was"
-)
+@test("drawing on a finished PDF surface is the context's failure, and the document is left as it was")
 drawAfterFinish()
   val path = s"${scratch()}/done.pdf"
   val pdf = made(pdfSurface(path, 100, 100))
@@ -166,9 +160,7 @@ outline()
   assert(text.contains("/Title (Top)"))
   assert(text.contains("/Title (Under)"))
 
-@test(
-  "an outline item under a parent that does not exist is not added: its id is 0, and the document is unharmed"
-)
+@test("an outline item under a parent that does not exist is not added: its id is 0, and the document is unharmed")
 outlineBadParent()
   val pdf = made(pdfSurface(s"${scratch()}/bad-outline.pdf", 100, 100))
   assertEq(pdf.addOutline(42, "Orphan", "page=1"), 0)
@@ -215,9 +207,7 @@ pagesAndTags()
   ]
     assert(text.contains(part), part)
 
-@test(
-  "a tag ended that was never begun is found when the page ends, a failure the context and surface keep"
-)
+@test("a tag ended that was never begun is found when the page ends, a failure the context and surface keep")
 unbalancedTag()
   val pdf = made(pdfSurface(s"${scratch()}/tags.pdf", 100, 100))
   val cr = made(pdf.context())

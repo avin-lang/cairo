@@ -75,9 +75,7 @@ class Surface
   // The surface's status as Cairo numbers it: `Success` while it is usable.
   statusKind() -> Status = statusMirror()
 
-  @c(
-    "void cairo_recording_surface_ink_extents(cairo_surface_t *self, out double *x0, out double *y0, out double *width, out double *height)"
-  )
+  @c("void cairo_recording_surface_ink_extents(cairo_surface_t *self, out double *x0, out double *y0, out double *width, out double *height)")
   private inkExtentsRaw() -> (real, real, real, real)
 
   // The box of everything a recording surface was drawn with, as a `Rectangle`; zeros while nothing
@@ -86,9 +84,7 @@ class Surface
     val (x, y, w, h) = inkExtentsRaw()
     Rectangle(x, y, w, h)
 
-  @c(
-    "cairo_bool_t cairo_recording_surface_get_extents(cairo_surface_t *self, out cairo_rectangle_t *extents)"
-  )
+  @c("cairo_bool_t cairo_recording_surface_get_extents(cairo_surface_t *self, out cairo_rectangle_t *extents)")
   private extentsRaw() -> (bool, Rectangle)
 
   // The bounds a recording surface was made with; `None` for an unbounded one, and for any surface
@@ -122,9 +118,7 @@ class Surface
   markDirty()
 
   // Tells Cairo only the rectangle of `width` by `height` pixels at `x`, `y` was changed.
-  @c(
-    "void cairo_surface_mark_dirty_rectangle(cairo_surface_t *self, int x, int y, int width, int height)"
-  )
+  @c("void cairo_surface_mark_dirty_rectangle(cairo_surface_t *self, int x, int y, int width, int height)")
   markDirtyRectangle(x: int, y: int, width: int, height: int)
 
   @c("cairo_status_t cairo_surface_write_to_png(cairo_surface_t *self, const char *filename)")
@@ -136,9 +130,7 @@ class Surface
     status()?
     writePngRaw(path).mapErr(cairoError)
 
-  @c(
-    "cairo_status_t cairo_surface_write_to_png_stream(cairo_surface_t *self, cairo_status_t (*write)(userdata void *closure, const unsigned char *data, length(data) unsigned int length), userdata void *closure)"
-  )
+  @c("cairo_status_t cairo_surface_write_to_png_stream(cairo_surface_t *self, cairo_status_t (*write)(userdata void *closure, const unsigned char *data, length(data) unsigned int length), userdata void *closure)")
   private writePngStream(write: (ByteView) -> Status) -> Result[unit, int]
 
   // The surface's pixels as a PNG image in memory, the bytes `writeToPng` would write to a file.
@@ -168,21 +160,15 @@ class Surface
       Ok(())
 
   // The scale `setDeviceScale` gave; (1, 1) to begin with.
-  @c(
-    "void cairo_surface_get_device_scale(cairo_surface_t *self, out double *x_scale, out double *y_scale)"
-  )
+  @c("void cairo_surface_get_device_scale(cairo_surface_t *self, out double *x_scale, out double *y_scale)")
   deviceScale() -> (real, real)
 
   // Moves what is drawn on the surface from now on by (`x`, `y`) device units.
-  @c(
-    "void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)"
-  )
+  @c("void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)")
   setDeviceOffset(x: real, y: real)
 
   // The offset `setDeviceOffset` gave; (0, 0) to begin with.
-  @c(
-    "void cairo_surface_get_device_offset(cairo_surface_t *self, out double *x_offset, out double *y_offset)"
-  )
+  @c("void cairo_surface_get_device_offset(cairo_surface_t *self, out double *x_offset, out double *y_offset)")
   deviceOffset() -> (real, real)
 
   @c("void cairo_surface_finish(cairo_surface_t *self)")
@@ -198,9 +184,7 @@ class Surface
   @c("void cairo_surface_show_page(cairo_surface_t *self)")
   showPage()
 
-  @c(
-    "void cairo_pdf_surface_restrict_to_version(cairo_surface_t *self, cairo_pdf_version_t version)"
-  )
+  @c("void cairo_pdf_surface_restrict_to_version(cairo_surface_t *self, cairo_pdf_version_t version)")
   private restrictRaw(version: int)
 
   // Restricts a PDF surface to a version of PDF, which its document's header names. Called before
@@ -208,14 +192,10 @@ class Surface
   restrictToVersion(version: PdfVersion) = restrictRaw(pdfVersionCode(version))
 
   // Changes the size of a PDF surface's pages from the next page on, in points.
-  @c(
-    "void cairo_pdf_surface_set_size(cairo_surface_t *self, double width_in_points, double height_in_points)"
-  )
+  @c("void cairo_pdf_surface_set_size(cairo_surface_t *self, double width_in_points, double height_in_points)")
   setSize(widthInPoints: real, heightInPoints: real)
 
-  @c(
-    "void cairo_pdf_surface_set_metadata(cairo_surface_t *self, cairo_pdf_metadata_t metadata, const char *utf8)"
-  )
+  @c("void cairo_pdf_surface_set_metadata(cairo_surface_t *self, cairo_pdf_metadata_t metadata, const char *utf8)")
   private setMetadataRaw(metadata: int, text: string)
 
   // Sets one of a PDF document's metadata entries. Dates are written in ISO 8601 form,
@@ -223,9 +203,7 @@ class Surface
   setMetadata(metadata: PdfMetadata, text: string) = setMetadataRaw(pdfMetadataCode(metadata), text)
 
   // Sets a metadata entry of a PDF document that Cairo has no name for; an empty value removes it.
-  @c(
-    "void cairo_pdf_surface_set_custom_metadata(cairo_surface_t *self, const char *name, const char *value)"
-  )
+  @c("void cairo_pdf_surface_set_custom_metadata(cairo_surface_t *self, const char *name, const char *value)")
   setCustomMetadata(name: string, value: string)
 
   // Labels the current page of a PDF surface, as a viewer shows it in place of its number.
@@ -237,9 +215,7 @@ class Surface
   @c("void cairo_pdf_surface_set_thumbnail_size(cairo_surface_t *self, int width, int height)")
   setThumbnailSize(width: int, height: int)
 
-  @c(
-    "int cairo_pdf_surface_add_outline(cairo_surface_t *self, int parent_id, const char *utf8, const char *link_attribs, cairo_pdf_outline_flags_t flags)"
-  )
+  @c("int cairo_pdf_surface_add_outline(cairo_surface_t *self, int parent_id, const char *utf8, const char *link_attribs, cairo_pdf_outline_flags_t flags)")
   private addOutlineRaw(parent: int, text: string, link: string, flags: int) -> int
 
   // Adds an item to a PDF document's outline, the list of bookmarks a viewer shows beside it, under
@@ -288,9 +264,7 @@ imageSurfaceOver(
   else if long(pixels.length) < long(height) * long(stride) then Err(cairoError(invalidSize))
   else surfaceForData(pixels, format, width, height, stride).mapErr(cairoError)
 
-@c(
-  "cairo_surface_t *cairo_image_surface_create_from_png_stream(cairo_status_t (*read)(userdata void *closure, unsigned char *data, length(data) unsigned int length), userdata void *closure)"
-)
+@c("cairo_surface_t *cairo_image_surface_create_from_png_stream(cairo_status_t (*read)(userdata void *closure, unsigned char *data, length(data) unsigned int length), userdata void *closure)")
 private readPngStream(read: (MutByteView) -> Status) -> Surface
 
 // An image surface holding the pixels of the PNG image `png`, read from memory. Bytes that are not a
@@ -308,9 +282,7 @@ imageSurfaceFromPng(png: Array[byte]) -> Result[Surface, CairoError] =
 
   checked(readPngStream(fill))
 
-@c(
-  "cairo_surface_t *cairo_pdf_surface_create(const char *filename, double width_in_points, double height_in_points)"
-)
+@c("cairo_surface_t *cairo_pdf_surface_create(const char *filename, double width_in_points, double height_in_points)")
 private pdfSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: real) -> Surface
 
 // A surface writing a PDF document to the file at `path`, whose pages are `widthInPoints` by
@@ -345,9 +317,7 @@ pdfSurfaceTo(
 ) -> Result[Surface, CairoError] =
   checked(pdfStreamRaw(write, widthInPoints, heightInPoints))
 
-@c(
-  "cairo_surface_t *cairo_svg_surface_create(const char *filename, double width_in_points, double height_in_points)"
-)
+@c("cairo_surface_t *cairo_svg_surface_create(const char *filename, double width_in_points, double height_in_points)")
 private svgSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: real) -> Surface
 
 // A surface writing an SVG document to the file at `path`, `widthInPoints` by `heightInPoints`. The
@@ -355,9 +325,7 @@ private svgSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: rea
 svgSurface(path: string, widthInPoints: real, heightInPoints: real) -> Result[Surface, CairoError] =
   checked(svgSurfaceRaw(path, widthInPoints, heightInPoints))
 
-@c(
-  "cairo_surface_t *cairo_recording_surface_create(cairo_content_t content, const cairo_rectangle_t *extents)"
-)
+@c("cairo_surface_t *cairo_recording_surface_create(cairo_content_t content, const cairo_rectangle_t *extents)")
 private recordingSurfaceRaw(content: Content, extents: Option[Rectangle]) -> Surface
 
 // A surface that records what is drawn on it instead of rasterizing it, bounded by `extents`, or

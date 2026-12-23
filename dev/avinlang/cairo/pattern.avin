@@ -48,15 +48,11 @@ class Pattern
   referenceCount() -> long
 
   // Adds an opaque colour to a gradient at `offset`, from 0 at its start to 1 at its end.
-  @c(
-    "void cairo_pattern_add_color_stop_rgb(cairo_pattern_t *self, double offset, double red, double green, double blue)"
-  )
+  @c("void cairo_pattern_add_color_stop_rgb(cairo_pattern_t *self, double offset, double red, double green, double blue)")
   addColorStopRgb(offset: real, red: real, green: real, blue: real)
 
   // Adds a colour with an alpha to a gradient at `offset`, from 0 at its start to 1 at its end.
-  @c(
-    "void cairo_pattern_add_color_stop_rgba(cairo_pattern_t *self, double offset, double red, double green, double blue, double alpha)"
-  )
+  @c("void cairo_pattern_add_color_stop_rgba(cairo_pattern_t *self, double offset, double red, double green, double blue, double alpha)")
   addColorStopRgba(offset: real, red: real, green: real, blue: real, alpha: real)
 
 @c("cairo_pattern_t *cairo_pattern_create_rgb(double red, double green, double blue)")
@@ -69,9 +65,7 @@ solidRgb(
     blue: real,
 ) -> Result[Pattern, CairoError] = patternChecked(rgbRaw(red, green, blue))
 
-@c(
-  "cairo_pattern_t *cairo_pattern_create_rgba(double red, double green, double blue, double alpha)"
-)
+@c("cairo_pattern_t *cairo_pattern_create_rgba(double red, double green, double blue, double alpha)")
 private rgbaRaw(red: real, green: real, blue: real, alpha: real) -> Pattern
 
 // A pattern of one colour with an alpha; each from 0 to 1.
@@ -85,9 +79,7 @@ private linearRaw(x0: real, y0: real, x1: real, y1: real) -> Pattern
 linearGradient(x0: real, y0: real, x1: real, y1: real) -> Result[Pattern, CairoError] =
   patternChecked(linearRaw(x0, y0, x1, y1))
 
-@c(
-  "cairo_pattern_t *cairo_pattern_create_radial(double cx0, double cy0, double radius0, double cx1, double cy1, double radius1)"
-)
+@c("cairo_pattern_t *cairo_pattern_create_radial(double cx0, double cy0, double radius0, double cx1, double cy1, double radius1)")
 private radialRaw(
     cx0: real,
     cy0: real,
@@ -115,9 +107,8 @@ private surfacePatternRaw(surface: Surface) -> Pattern
 // A pattern painting what `surface` holds, its corner at the origin of the pattern's own space;
 // `setMatrix` places and scales it, and `setExtend` says what lies outside it. The pattern holds
 // the surface by Cairo's count. A surface in error is `Err`.
-surfacePattern(surface: Surface) -> Result[Pattern, CairoError] = patternChecked(
-  surfacePatternRaw(surface)
-)
+surfacePattern(surface: Surface) -> Result[Pattern, CairoError] =
+  patternChecked(surfacePatternRaw(surface))
 
 // A pattern just made, or the failure it holds, the pattern closed.
 private patternChecked(made: Pattern) -> Result[Pattern, CairoError] = made.status() match

@@ -49,44 +49,32 @@ class FontOptions
   merge(other: FontOptions)
 
   // Whether the two have every option the same.
-  @c(
-    "cairo_bool_t cairo_font_options_equal(const cairo_font_options_t *self, const cairo_font_options_t *other)"
-  )
+  @c("cairo_bool_t cairo_font_options_equal(const cairo_font_options_t *self, const cairo_font_options_t *other)")
   equal(other: FontOptions) -> bool
 
   // A number that is the same for options that are `equal`.
   @c("unsigned long cairo_font_options_hash(const cairo_font_options_t *self)")
   hash() -> long
 
-  @c(
-    "void cairo_font_options_set_antialias(cairo_font_options_t *self, cairo_antialias_t antialias)"
-  )
+  @c("void cairo_font_options_set_antialias(cairo_font_options_t *self, cairo_antialias_t antialias)")
   setAntialias(antialias: Antialias)
 
   @c("cairo_antialias_t cairo_font_options_get_antialias(const cairo_font_options_t *self)")
   antialias() -> Antialias
 
-  @c(
-    "void cairo_font_options_set_subpixel_order(cairo_font_options_t *self, cairo_subpixel_order_t subpixel_order)"
-  )
+  @c("void cairo_font_options_set_subpixel_order(cairo_font_options_t *self, cairo_subpixel_order_t subpixel_order)")
   setSubpixelOrder(order: SubpixelOrder)
 
-  @c(
-    "cairo_subpixel_order_t cairo_font_options_get_subpixel_order(const cairo_font_options_t *self)"
-  )
+  @c("cairo_subpixel_order_t cairo_font_options_get_subpixel_order(const cairo_font_options_t *self)")
   subpixelOrder() -> SubpixelOrder
 
-  @c(
-    "void cairo_font_options_set_hint_style(cairo_font_options_t *self, cairo_hint_style_t hint_style)"
-  )
+  @c("void cairo_font_options_set_hint_style(cairo_font_options_t *self, cairo_hint_style_t hint_style)")
   setHintStyle(style: HintStyle)
 
   @c("cairo_hint_style_t cairo_font_options_get_hint_style(const cairo_font_options_t *self)")
   hintStyle() -> HintStyle
 
-  @c(
-    "void cairo_font_options_set_hint_metrics(cairo_font_options_t *self, cairo_hint_metrics_t hint_metrics)"
-  )
+  @c("void cairo_font_options_set_hint_metrics(cairo_font_options_t *self, cairo_hint_metrics_t hint_metrics)")
   setHintMetrics(metrics: HintMetrics)
 
   @c("cairo_hint_metrics_t cairo_font_options_get_hint_metrics(const cairo_font_options_t *self)")
@@ -140,9 +128,7 @@ class FontFace
   @c("unsigned int cairo_font_face_get_reference_count(cairo_font_face_t *self)")
   referenceCount() -> long
 
-@c(
-  "cairo_font_face_t *cairo_toy_font_face_create(const char *family, cairo_font_slant_t slant, cairo_font_weight_t weight)"
-)
+@c("cairo_font_face_t *cairo_toy_font_face_create(const char *family, cairo_font_slant_t slant, cairo_font_weight_t weight)")
 private toyFaceRaw(family: string, slant: FontSlant, weight: FontWeight) -> FontFace
 
 // The face of the font of `family` the system finds, such as `serif`, in a slant and weight. `Err`
@@ -200,15 +186,11 @@ class ScaledFont
   extents() -> FontExtents
 
   // What `text` measures in the font.
-  @c(
-    "void cairo_scaled_font_text_extents(cairo_scaled_font_t *self, const char *utf8, out cairo_text_extents_t *extents)"
-  )
+  @c("void cairo_scaled_font_text_extents(cairo_scaled_font_t *self, const char *utf8, out cairo_text_extents_t *extents)")
   textExtents(text: string) -> TextExtents
 
   // What the glyphs measure together; zeros for none.
-  @c(
-    "void cairo_scaled_font_glyph_extents(cairo_scaled_font_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, out cairo_text_extents_t *extents)"
-  )
+  @c("void cairo_scaled_font_glyph_extents(cairo_scaled_font_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, out cairo_text_extents_t *extents)")
   glyphExtents(glyphs: Array[Glyph]) -> TextExtents
 
   // The face the font was made from: a handle of its own on it.
@@ -216,9 +198,7 @@ class ScaledFont
   fontFace() -> FontFace
 
   // The matrix that scales the font's units to user units, as made with the size.
-  @c(
-    "void cairo_scaled_font_get_font_matrix(cairo_scaled_font_t *self, out cairo_matrix_t *font_matrix)"
-  )
+  @c("void cairo_scaled_font_get_font_matrix(cairo_scaled_font_t *self, out cairo_matrix_t *font_matrix)")
   fontMatrix() -> Matrix
 
   // The matrix from user units to device units the font was made for.
@@ -226,9 +206,7 @@ class ScaledFont
   ctm() -> Matrix
 
   // The font matrix and the ctm composed.
-  @c(
-    "void cairo_scaled_font_get_scale_matrix(cairo_scaled_font_t *self, out cairo_matrix_t *scale_matrix)"
-  )
+  @c("void cairo_scaled_font_get_scale_matrix(cairo_scaled_font_t *self, out cairo_matrix_t *scale_matrix)")
   scaleMatrix() -> Matrix
 
   @c(
@@ -280,9 +258,7 @@ data ShapedText(glyphs: Array[Glyph], clusters: Array[TextCluster], backward: bo
 @c(const: "CAIRO_TEXT_CLUSTER_FLAG_BACKWARD")
 private val clusterBackward: int
 
-@c(
-  "cairo_scaled_font_t *cairo_scaled_font_create(cairo_font_face_t *font_face, const cairo_matrix_t *font_matrix, const cairo_matrix_t *ctm, const cairo_font_options_t *options)"
-)
+@c("cairo_scaled_font_t *cairo_scaled_font_create(cairo_font_face_t *font_face, const cairo_matrix_t *font_matrix, const cairo_matrix_t *ctm, const cairo_font_options_t *options)")
 private scaledFontRaw(
     face: FontFace,
     fontMatrix: Matrix,

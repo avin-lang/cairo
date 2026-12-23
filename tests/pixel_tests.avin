@@ -30,9 +30,7 @@ private blue(k: int) -> int = if k == 0 or k == 3 then 255 else 0
 // The reference program's `markdirty.png`: the squares of `setsourcergba.png` read back through the
 // view, an opaque blue block written into their top left corner, `markDirty`, and the surface painted
 // onto a fresh one.
-@test(
-  "markdirty.png: pixels written through the view are what a surface painted from it shows after markDirty"
-)
+@test("markdirty.png: pixels written through the view are what a surface painted from it shows after markDirty")
 markDirtyReference()
   val src = squares()
   val stride = src.stride()
@@ -60,9 +58,7 @@ markDirtyReference()
         assertEq(int(out(at + k)), expected)
   made(dest.writeToPng(s"${scratch()}/markdirty.png"))
 
-@test(
-  "a surface painted from another sees only the pixels written before markDirty, not those after it"
-)
+@test("a surface painted from another sees only the pixels written before markDirty, not those after it")
 markDirtyOrdering()
   val src = squares()
   val px = src.pixels().getOrElse(fail("no pixel view"))
@@ -123,18 +119,14 @@ viewClosedByNextView()
   assertEq(second.length, 64)
   first.update(0, byte(1))
 
-@test(
-  "the view is as long as stride times height in every format, and a recording surface has none"
-)
+@test("the view is as long as stride times height in every format, and a recording surface has none")
 viewLengths()
   assertEq(view(made(imageSurface(Argb32, 7, 3))).length, 28 * 3)
   assertEq(view(made(imageSurface(Rgb24, 7, 3))).length, 28 * 3)
   assertEq(view(made(imageSurface(A8, 7, 3))).length, 8 * 3)
   assertEq(made(recordingSurface()).pixels().isEmpty, true)
 
-@test(
-  "what Cairo draws shows in the view after it is flushed, and drawing again shows in the next view"
-)
+@test("what Cairo draws shows in the view after it is flushed, and drawing again shows in the next view")
 drawnShowsInView()
   val surface = made(imageSurface(Argb32, 4, 4))
   val cr = made(surface.context())
@@ -181,9 +173,7 @@ drawsIntoBlock()
   assertEq(bgra(block, 0), [0, 255, 0, 255])
   assertEq(bgra(block, 7 * 32 + 28), [0, 255, 0, 255])
 
-@test(
-  "a stride larger than the width leaves each row's padding alone and puts row n at n times the stride"
-)
+@test("a stride larger than the width leaves each row's padding alone and puts row n at n times the stride")
 wideStride()
   val block = ByteBlock(64 * 8)
   block.fill(0, 64 * 8, byte(7))
@@ -202,9 +192,7 @@ wideStride()
   assertEq(int(block(64 + 63)), 7)
   assertEq(bgra(view(s), 64 + 4), [0, 0, 255, 255])
 
-@test(
-  "a block of exactly height times stride is enough, and one byte fewer is Err with InvalidSize"
-)
+@test("a block of exactly height times stride is enough, and one byte fewer is Err with InvalidSize")
 tooSmallBlock()
   assertEq(code(imageSurfaceOver(ByteBlock(8 * 32), Argb32, 8, 8, 32)), 0)
   val e = failure(imageSurfaceOver(ByteBlock(8 * 32 - 1), Argb32, 8, 8, 32))
@@ -216,9 +204,7 @@ tooSmallBlock()
   assertEq(code(imageSurfaceOver(ByteBlock(), Argb32, 1, 1, 4)), 32)
   assertEq(code(imageSurfaceOver(ByteBlock(31), Argb32, 8, 1, 64)), 32)
 
-@test(
-  "a stride Cairo refuses, or a negative one, is Err with InvalidStride, and a negative size InvalidSize"
-)
+@test("a stride Cairo refuses, or a negative one, is Err with InvalidStride, and a negative size InvalidSize")
 refusedStrides()
   assertEq(code(imageSurfaceOver(ByteBlock(400), Argb32, 8, 8, 30)), 24)
   assertEq(code(imageSurfaceOver(ByteBlock(400), Argb32, 8, 8, 28)), 24)
@@ -263,9 +249,7 @@ private overOrphanBlock() -> Context =
   val s = made(imageSurfaceOver(block, Argb32, 8, 8, 32))
   made(s.context())
 
-@test(
-  "the block lives while Cairo's surface does, through collections, after its handle and Avin's block are gone"
-)
+@test("the block lives while Cairo's surface does, through collections, after its handle and Avin's block are gone")
 blockOutlivesHandles()
   val cr = overOrphanBlock()
   assertEq(churn(), 6000)
@@ -275,9 +259,7 @@ blockOutlivesHandles()
   assertEq(churn(), 6000)
   assertEq(bgra(view(cr.target()), 7 * 32 + 28), [0, 0, 255, 255])
 
-@test(
-  "many surfaces over blocks are made, drawn on, closed and collected, each reading its own block"
-)
+@test("many surfaces over blocks are made, drawn on, closed and collected, each reading its own block")
 manySurfacesOverBlocks()
   for i in 0..<300
     val block = ByteBlock(4 * 16)

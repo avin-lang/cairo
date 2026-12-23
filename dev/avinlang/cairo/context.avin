@@ -46,9 +46,7 @@ class Context
   setSourceRgb(red: real, green: real, blue: real)
 
   // Paints with a colour and an alpha from now on; each from 0 to 1.
-  @c(
-    "void cairo_set_source_rgba(cairo_t *self, double red, double green, double blue, double alpha)"
-  )
+  @c("void cairo_set_source_rgba(cairo_t *self, double red, double green, double blue, double alpha)")
   setSourceRgba(red: real, green: real, blue: real, alpha: real)
 
   // Paints with `pattern` from now on, which the context holds a reference to.
@@ -89,9 +87,7 @@ class Context
 
   // Adds an arc of the circle about (`xc`, `yc`) from `angle1` to `angle2`, in radians, turning
   // from the positive x axis towards the positive y axis; joined to the current point by a line.
-  @c(
-    "void cairo_arc(cairo_t *self, double xc, double yc, double radius, double angle1, double angle2)"
-  )
+  @c("void cairo_arc(cairo_t *self, double xc, double yc, double radius, double angle1, double angle2)")
   arc(xc: real, yc: real, radius: real, angle1: real, angle2: real)
 
   // Adds a line back to where the current piece of the path began, and joins the two ends.
@@ -99,9 +95,7 @@ class Context
   closePath()
 
   // Adds a cubic Bezier curve from the current point, by two control points to an end point.
-  @c(
-    "void cairo_curve_to(cairo_t *self, double x1, double y1, double x2, double y2, double x3, double y3)"
-  )
+  @c("void cairo_curve_to(cairo_t *self, double x1, double y1, double x2, double y2, double x3, double y3)")
   curveTo(x1: real, y1: real, x2: real, y2: real, x3: real, y3: real)
 
   @c("cairo_path_t *cairo_copy_path(cairo_t *self)")
@@ -190,9 +184,7 @@ class Context
   @c("void cairo_tag_end(cairo_t *self, const char *tag_name)")
   tagEnd(name: string)
 
-  @c(
-    "void cairo_select_font_face(cairo_t *self, const char *family, cairo_font_slant_t slant, cairo_font_weight_t weight)"
-  )
+  @c("void cairo_select_font_face(cairo_t *self, const char *family, cairo_font_slant_t slant, cairo_font_weight_t weight)")
   private selectFontFaceRaw(family: string, slant: FontSlant, weight: FontWeight)
 
   // Draws text from now on with the font of `family` the system finds, such as `serif` or
@@ -253,9 +245,8 @@ class Context
   private currentPointRaw() -> (real, real)
 
   // The end of the path so far, in user coordinates; `None` while the path is empty.
-  currentPoint() -> Option[(real, real)] = if hasCurrentPoint() then Some(
-    currentPointRaw()
-  ) else None
+  currentPoint() -> Option[(real, real)] =
+    if hasCurrentPoint() then Some(currentPointRaw()) else None
 
   // The device coordinates of the user's point (`x`, `y`).
   @c("void cairo_user_to_device(cairo_t *self, inout double *x, inout double *y)")
@@ -275,28 +266,20 @@ class Context
   deviceToUserDistance(dx: real, dy: real) -> (real, real)
 
   // The box `fill` would paint in, as (left, top, right, bottom) in user units.
-  @c(
-    "void cairo_fill_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)"
-  )
+  @c("void cairo_fill_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)")
   fillExtents() -> (real, real, real, real)
 
   // The box `stroke` would paint in, as (left, top, right, bottom) in user units.
-  @c(
-    "void cairo_stroke_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)"
-  )
+  @c("void cairo_stroke_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)")
   strokeExtents() -> (real, real, real, real)
 
   // The box around the path's points, as (left, top, right, bottom) in user units.
-  @c(
-    "void cairo_path_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)"
-  )
+  @c("void cairo_path_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)")
   pathExtents() -> (real, real, real, real)
 
   // The box `paint` is limited to, as (left, top, right, bottom) in user units: huge while there is
   // no clip.
-  @c(
-    "void cairo_clip_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)"
-  )
+  @c("void cairo_clip_extents(cairo_t *self, out double *x1, out double *y1, out double *x2, out double *y2)")
   clipExtents() -> (real, real, real, real)
 
   // Whether (`x`, `y`) is inside the clip.
@@ -318,9 +301,7 @@ class Context
   // Strokes with a dash pattern: alternating lengths of line and gap, in user units, repeated, the
   // first `offset` into it. An empty pattern is a solid line. A negative length, or lengths all of 0,
   // is a failure the context keeps.
-  @c(
-    "void cairo_set_dash(cairo_t *self, const double *dashes, length(dashes) int num_dashes, double offset)"
-  )
+  @c("void cairo_set_dash(cairo_t *self, const double *dashes, length(dashes) int num_dashes, double offset)")
   setDash(dashes: Array[real], offset: real = 0.0)
 
   // How many lengths the dash pattern has; 0 for a solid line.
@@ -361,21 +342,15 @@ class Context
   fontExtents() -> FontExtents
 
   // What the glyphs would measure together if shown with the current font.
-  @c(
-    "void cairo_glyph_extents(cairo_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, out cairo_text_extents_t *extents)"
-  )
+  @c("void cairo_glyph_extents(cairo_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, out cairo_text_extents_t *extents)")
   glyphExtents(glyphs: Array[Glyph]) -> TextExtents
 
   // Draws the glyphs with the current font and source.
-  @c(
-    "void cairo_show_glyphs(cairo_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs)"
-  )
+  @c("void cairo_show_glyphs(cairo_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs)")
   showGlyphs(glyphs: Array[Glyph])
 
   // Adds the outlines of the glyphs to the path.
-  @c(
-    "void cairo_glyph_path(cairo_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs)"
-  )
+  @c("void cairo_glyph_path(cairo_t *self, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs)")
   glyphPath(glyphs: Array[Glyph])
 
   // The face drawing text from now on: a handle of its own on it.
@@ -410,9 +385,7 @@ class Context
 
   // Adds an arc of the circle about (`xc`, `yc`) from `angle1` to `angle2`, in radians, turning from
   // the positive y axis towards the positive x axis: the way `arc` does not turn.
-  @c(
-    "void cairo_arc_negative(cairo_t *self, double xc, double yc, double radius, double angle1, double angle2)"
-  )
+  @c("void cairo_arc_negative(cairo_t *self, double xc, double yc, double radius, double angle1, double angle2)")
   arcNegative(xc: real, yc: real, radius: real, angle1: real, angle2: real)
 
   // Begins a new piece of the path (`dx`, `dy`) from the current point. With no current point it is
@@ -427,9 +400,7 @@ class Context
 
   // Adds a cubic Bezier curve whose control points and end are given from the current point. With
   // no current point it is a failure the context keeps.
-  @c(
-    "void cairo_rel_curve_to(cairo_t *self, double dx1, double dy1, double dx2, double dy2, double dx3, double dy3)"
-  )
+  @c("void cairo_rel_curve_to(cairo_t *self, double dx1, double dy1, double dx2, double dy2, double dx3, double dy3)")
   relCurveTo(dx1: real, dy1: real, dx2: real, dy2: real, dx3: real, dy3: real)
 
   // The longest a mitered join may be, in line widths, before it is drawn as a bevel; 10 to begin
@@ -462,9 +433,7 @@ class Context
   mask(pattern: Pattern)
 
   // Paints the source through the alpha of `surface`, placed with its corner at (`x`, `y`).
-  @c(
-    "void cairo_mask_surface(cairo_t *self, cairo_surface_t *surface, double surface_x, double surface_y)"
-  )
+  @c("void cairo_mask_surface(cairo_t *self, cairo_surface_t *surface, double surface_x, double surface_y)")
   maskSurface(surface: Surface, x: real, y: real)
 
   // Draws from now on into a group, a surface of its own, until `popGroup` or `popGroupToSource`
@@ -494,9 +463,7 @@ class Context
   @c("cairo_surface_t *cairo_get_group_target(cairo_t *self)", borrowed)
   groupTarget() -> Surface
 
-  @c(
-    "void cairo_show_text_glyphs(cairo_t *self, const char *utf8, int utf8_len, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, const cairo_text_cluster_t *clusters, length(clusters) int num_clusters, cairo_text_cluster_flags_t cluster_flags)"
-  )
+  @c("void cairo_show_text_glyphs(cairo_t *self, const char *utf8, int utf8_len, const cairo_glyph_t *glyphs, length(glyphs) int num_glyphs, const cairo_text_cluster_t *clusters, length(clusters) int num_clusters, cairo_text_cluster_flags_t cluster_flags)")
   private showTextGlyphsRaw(
       utf8: string,
       length: int,

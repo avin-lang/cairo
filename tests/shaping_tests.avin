@@ -8,14 +8,12 @@ import dev.avinlang.cairo.{
 
 // A sans-serif font 20 units high.
 private font() -> ScaledFont =
-  made(
-    scaledFont(
-      made(toyFontFace("sans-serif")),
-      scalingMatrix(20, 20),
-      identityMatrix(),
-      made(fontOptions()),
-    )
-  )
+  made(scaledFont(
+    made(toyFontFace("sans-serif")),
+    scalingMatrix(20, 20),
+    identityMatrix(),
+    made(fontOptions()),
+  ))
 
 // The bytes and glyphs the clusters cover, summed.
 private covered(clusters: Array[TextCluster]) -> (int, int) =
@@ -75,9 +73,7 @@ sameGlyphs()
   val text = "Grüße, 日本"
   assertEq(made(f.textToGlyphsAndClusters(text, 3, 4)).glyphs, made(f.textToGlyphs(text, 3, 4)))
 
-@test(
-  "characters of two, three and four bytes are one glyph each, their clusters as long as their encodings"
-)
+@test("characters of two, three and four bytes are one glyph each, their clusters as long as their encodings")
 multiByteClusters()
   val text = "aé日😀z"
   assertEq(text.byteLength, 11)

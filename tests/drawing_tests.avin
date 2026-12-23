@@ -160,9 +160,7 @@ surfacePatternPaints()
   assertEq(alphaAt(dest, 14, 14), 0)
   assertEq(ink(dest), 4 * 4)
 
-@test(
-  "a surface pattern holds its surface after the surface's handle is closed and the collector runs"
-)
+@test("a surface pattern holds its surface after the surface's handle is closed and the collector runs")
 surfacePatternOutlivesHandle()
   val tile = made(imageSurface(Argb32, 4, 4))
   val tcr = made(tile.context())
@@ -242,9 +240,7 @@ groupAsPattern()
   assertEq(alphaAt(dest, 1, 1), 0)
   assertEq(alphaAt(dest, 5, 5), 0)
 
-@test(
-  "groups nest: each pop ends the group begun last, and the outer one holds the inner one's paint"
-)
+@test("groups nest: each pop ends the group begun last, and the outer one holds the inner one's paint")
 nestedGroups()
   val dest = made(imageSurface(Argb32, 8, 8))
   val cr = made(dest.context())

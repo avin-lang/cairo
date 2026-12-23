@@ -19,9 +19,7 @@ private nearMatrix(a: Matrix, b: Matrix) -> bool =
     b.yx,
   ) and near(a.xy, b.xy) and near(a.yy, b.yy) and near(a.x0, b.x0) and near(a.y0, b.y0)
 
-@test(
-  "the identity matrix, and the matrices made from the six numbers, a translation, a scale and a turn"
-)
+@test("the identity matrix, and the matrices made from the six numbers, a translation, a scale and a turn")
 makers()
   val id = identityMatrix()
   assertEq(id, Matrix(1.0, 0.0, 0.0, 1.0, 0.0, 0.0))

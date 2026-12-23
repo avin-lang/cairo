@@ -28,9 +28,7 @@ sizeBoundaries()
   assertEq(wide.width(), 32767)
   assertEq(wide.stride(), 32768)
 
-@test(
-  "a negative size, or one past 32767, is Err with Cairo's code and description, the failed surface closed"
-)
+@test("a negative size, or one past 32767, is Err with Cairo's code and description, the failed surface closed")
 invalidSizes()
   val e = failure(imageSurface(Argb32, -1, 10))
   assertEq(e.code, 32)
@@ -45,9 +43,7 @@ invalidSizes()
 
 // Cairo writes alpha with colour (type 6), colour alone (2), and alpha alone as 8-bit grey (0),
 // widening A1's single bits.
-@test(
-  "writeToPng writes a PNG file whose header gives the surface's size and a colour type for its format"
-)
+@test("writeToPng writes a PNG file whose header gives the surface's size and a colour type for its format")
 pngFiles()
   val dir = scratch()
   for (f, colour) in [
@@ -134,9 +130,7 @@ flushAndShowPage()
   s.showPage()
   assertEq(code(s.status()), 0)
 
-@test(
-  "close() gives the reference back once, when no context is left, and closing again does nothing"
-)
+@test("close() gives the reference back once, when no context is left, and closing again does nothing")
 closeTwice()
   val s = made(imageSurface(Argb32, 1, 1))
   val cr = made(s.context())

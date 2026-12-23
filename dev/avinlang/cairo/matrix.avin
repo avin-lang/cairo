@@ -33,9 +33,7 @@ data FontExtents(ascent: real, descent: real, height: real, maxXAdvance: real, m
 @c(struct: "cairo_glyph_t")
 data Glyph(index: long, x: real, y: real)
 
-@c(
-  "void cairo_matrix_init(out cairo_matrix_t *matrix, double xx, double yx, double xy, double yy, double x0, double y0)"
-)
+@c("void cairo_matrix_init(out cairo_matrix_t *matrix, double xx, double yx, double xy, double yy, double x0, double y0)")
 private initRaw(xx: real, yx: real, xy: real, yy: real, x0: real, y0: real) -> Matrix
 
 @c("void cairo_matrix_init_identity(out cairo_matrix_t *matrix)")
@@ -62,19 +60,13 @@ private rotateRaw(matrix: Matrix, radians: real) -> Matrix
 @c("cairo_status_t cairo_matrix_invert(inout cairo_matrix_t *matrix)")
 private invertRaw(matrix: Matrix) -> Result[Matrix, int]
 
-@c(
-  "void cairo_matrix_multiply(out cairo_matrix_t *result, const cairo_matrix_t *a, const cairo_matrix_t *b)"
-)
+@c("void cairo_matrix_multiply(out cairo_matrix_t *result, const cairo_matrix_t *a, const cairo_matrix_t *b)")
 private multiplyRaw(a: Matrix, b: Matrix) -> Matrix
 
-@c(
-  "void cairo_matrix_transform_point(const cairo_matrix_t *matrix, inout double *x, inout double *y)"
-)
+@c("void cairo_matrix_transform_point(const cairo_matrix_t *matrix, inout double *x, inout double *y)")
 private transformPointRaw(matrix: Matrix, x: real, y: real) -> (real, real)
 
-@c(
-  "void cairo_matrix_transform_distance(const cairo_matrix_t *matrix, inout double *dx, inout double *dy)"
-)
+@c("void cairo_matrix_transform_distance(const cairo_matrix_t *matrix, inout double *dx, inout double *dy)")
 private transformDistanceRaw(matrix: Matrix, dx: real, dy: real) -> (real, real)
 
 // The matrix of the six numbers, as Cairo's `cairo_matrix_init` makes it.

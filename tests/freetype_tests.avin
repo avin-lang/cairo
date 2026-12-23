@@ -81,9 +81,7 @@ glyphsDiffer()
   assertEq(drawn('W'), drawn('W'))
   assert(drawn('i') > 0)
 
-@test(
-  "the font face keeps the FreeType face: glyphs draw after every handle but the context is out of reach"
-)
+@test("the font face keeps the FreeType face: glyphs draw after every handle but the context is out of reach")
 faceKept()
   val surface = made(imageSurface(Argb32, 60, 40))
   val cr = ptSansContext(surface)
@@ -94,9 +92,7 @@ faceKept()
   assertEq(cr.statusKind(), Success)
   assert(ink(surface) > 50)
 
-@test(
-  "a scaled font keeps the font face and its FreeType face after the font face's handle is closed"
-)
+@test("a scaled font keeps the font face and its FreeType face after the font face's handle is closed")
 scaledFontKeepsFace()
   val face = open(ptSansPath)
   val index = long(face.charIndex('M'))
@@ -279,9 +275,7 @@ private inkOf(font: ScaledFont, index: long) -> int =
   made(cr.status())
   ink(surface)
 
-@test(
-  "a variable font is drawn along its weight axis: bolder covers more, and the default is the lightest"
-)
+@test("a variable font is drawn along its weight axis: bolder covers more, and the default is the lightest")
 weightAxis()
   val face = open(quicksandPath)
   val index = long(face.charIndex('H'))
@@ -307,10 +301,12 @@ weightAxisEdges()
   val sIndex = long(fixed.charIndex('H'))
   val options = made(fontOptions())
   options.setVariations("wght=700")
-  val varied = made(
-    scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), options)
-  )
-  val plain = made(
-    scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), made(fontOptions()))
-  )
+  val varied =
+    made(scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), options))
+  val plain = made(scaledFont(
+    made(fontFace(fixed)),
+    scalingMatrix(40, 40),
+    identityMatrix(),
+    made(fontOptions()),
+  ))
   assertEq(inkOf(varied, sIndex), inkOf(plain, sIndex))

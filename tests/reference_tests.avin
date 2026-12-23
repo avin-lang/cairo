@@ -54,12 +54,8 @@ private tagged(path: string, version: PdfVersion) -> Result[unit, CairoError] =
   cr.showText("Second page.")
   cr.tagEnd("P")
   cr.tagEnd("Document")
-  val chapter = pdf.addOutline(
-    outlineRoot,
-    "Cover",
-    "page=1",
-    OutlineFlags(open = true, bold = true),
-  )
+  val chapter =
+    pdf.addOutline(outlineRoot, "Cover", "page=1", OutlineFlags(open = true, bold = true))
   pdf.addOutline(chapter, "Second page", "page=2 pos=[72 100]")
   cr.status()?
   cr.close()
@@ -72,9 +68,7 @@ taggedPdf()
   assert(textOf(path).startsWith("%PDF-1.7\n"))
   assert(textOf(path).endsWith("%%EOF\n"))
 
-@test(
-  "tagged.pdf written as PDF 1.4 shows its metadata, structure, outline and labels in its bytes"
-)
+@test("tagged.pdf written as PDF 1.4 shows its metadata, structure, outline and labels in its bytes")
 taggedPdfContents()
   val path = s"${scratch()}/tagged-14.pdf"
   made(tagged(path, V14))

@@ -162,9 +162,7 @@ private targetOnly(sink: Sink) -> Surface =
   page(cr)
   cr.target()
 
-@test(
-  "a context out of reach gives back the surface and function it kept, once, leaving the surface finished"
-)
+@test("a context out of reach gives back the surface and function it kept, once, leaving the surface finished")
 contextGivesBack()
   val sink = Sink()
   val left = targetOnly(sink)

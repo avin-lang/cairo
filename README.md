@@ -95,7 +95,7 @@ typeset(face: Face, word: string) -> Result[Array[byte], CairoError] =
   for c in word.chars
     val glyph = Glyph(long(face.charIndex(c)), x, 60)
     glyphs.append(glyph)
-    clusters.append(TextCluster(c.toString().byteLength, 1))
+    clusters.append(TextCluster(c.toString.byteLength, 1))
     x += cr.glyphExtents([glyph]).xAdvance
   cr.showTextGlyphs(word, glyphs.toArray(), clusters.toArray())
   cr.pushGroup()

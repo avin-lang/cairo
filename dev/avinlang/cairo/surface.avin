@@ -14,8 +14,9 @@ import avin.c.{ByteBlock, ByteView, MutByteView}
 // A surface, counted by Cairo: the handle holds one reference, and every context drawing on the
 // surface holds another, so the surface lives while anything draws on it. A surface made over a block
 // of bytes keeps it by Cairo's own count, so the block lives as long as Cairo's surface does. A surface
-// writing through a function keeps the function as long as its handle, and is finished when that
-// handle is closed, since Cairo has no other way to be told not to call it.
+// writing through a function keeps the function as long as its handle, which each context made from
+// it keeps too, and is finished when that handle is closed, since Cairo has no other way to be told
+// not to call it.
 @c(
     type: "cairo_surface_t *",
     release: "cairo_surface_destroy",
@@ -37,17 +38,11 @@ class Surface
   referenceCount() -> long
 
   @c("cairo_t *cairo_create(cairo_surface_t *self)", keeps: "self")
-  private contextRaw() -> Context
+  private contextRaw() -> Result[Context, int]
 
   // A new context drawing on this surface, with Cairo's defaults: a black source, a line width of
   // 2, and the identity transform. The context keeps the surface alive.
-  context() -> Result[Context, CairoError] =
-    val made = contextRaw()
-    made.status() match
-      Err(e) ->
-        made.close()
-        Err(e)
-      Ok(_) -> Ok(made)
+  context() -> Result[Context, CairoError] = contextRaw().mapErr(cairoError)
 
   // An image surface's width in pixels; 0 for any other surface.
   @c("int cairo_image_surface_get_width(cairo_surface_t *self)")
@@ -341,7 +336,8 @@ private pdfStreamRaw(
 //
 // The document is complete once the surface is finished, which `finish()` and the handle's `close()`
 // both do. `finish()` is the one that says whether the document was written; a surface that is
-// collected with neither called never writes its end.
+// collected with neither called never writes its end. This handle, or a context made from it, is what
+// keeps the surface open: a handle that `Context.target()` answers does not.
 pdfSurfaceTo(
     write: (ByteView) -> Status,
     widthInPoints: real,

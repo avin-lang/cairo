@@ -23,8 +23,14 @@ private class Sink
 
   complete() -> bool = text().endsWith("%%EOF\n")
 
-// A PDF surface of 100 by 100 points writing to `sink`.
-private streamTo(sink: Sink) -> Surface = made(pdfSurfaceTo(chunk -> sink.take(chunk), 100, 100))
+  // How many pages the document has: version 1.4 writes each page's object uncompressed.
+  pages() -> int = occurrences(text(), "/Type /Page %")
+
+// A PDF 1.4 surface of 100 by 100 points writing to `sink`.
+private streamTo(sink: Sink) -> Surface =
+  val pdf = made(pdfSurfaceTo(chunk -> sink.take(chunk), 100, 100))
+  pdf.restrictToVersion(V14)
+  pdf
 
 // Draws a page holding a square and ends it.
 private page(cr: Context)
@@ -51,7 +57,7 @@ sameAsPdfFile()
   assertEq(sink.bytes.toArray(), bytesOf(path))
   assert(sink.text().startsWith("%PDF-1.4\n"))
   assert(sink.complete())
-  assertEq(occurrences(sink.text(), "/Type /Page\n"), 2)
+  assertEq(sink.pages(), 2)
 
 @test("finish completes the document, and neither a second finish nor close writes more")
 finishOnce()
@@ -148,7 +154,25 @@ contextKeepsFunction()
   made(cr.status())
   made(cr.target().finish())
   assert(sink.complete())
-  assertEq(occurrences(sink.text(), "/Type /Page\n"), 20)
+  assertEq(sink.pages(), 20)
+
+// A handle on the surface of a context nothing holds, itself drawn on once.
+private targetOnly(sink: Sink) -> Surface =
+  val cr = contextOnly(sink)
+  page(cr)
+  cr.target()
+
+@test(
+  "a context out of reach gives back the surface and function it kept, once, leaving the surface finished"
+)
+contextGivesBack()
+  val sink = Sink()
+  val left = targetOnly(sink)
+  for _ in 0..<50
+    assertEq(churn(), 6000)
+  assertEq(left.referenceCount(), 1)
+  assert(not sink.complete())
+  assertEq(code(left.toPng()), 12)
 
 @test("surfaces dropped without finish are collected without harm, their documents without an end")
 droppedStreams()
@@ -170,8 +194,8 @@ sideBySide()
   page(ca)
   made(second.finish())
   made(first.finish())
-  assertEq(occurrences(a.text(), "/Type /Page\n"), 2)
-  assertEq(occurrences(b.text(), "/Type /Page\n"), 1)
+  assertEq(a.pages(), 2)
+  assertEq(b.pages(), 1)
 
 @test(should_trap: "`Surface` is closed")
 closedStreamFinish()

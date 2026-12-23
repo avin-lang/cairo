@@ -7,9 +7,16 @@ module dev.avinlang.cairo
 // already finished, is kept on the context, which then ignores every later call; `status()` answers
 // it, and `Surface.writeToPng` and `Surface.finish` answer what the surface holds.
 
-// A drawing context, counted by Cairo. It holds a reference to its surface, so the surface lives
-// while the context does, whatever becomes of the surface's own handle.
-@c(type: "cairo_t *", release: "cairo_destroy", retain: "cairo_reference")
+// A drawing context, counted by Cairo. It keeps the surface it was made with, and the function a
+// surface writes through with it, for as long as Cairo has the context, whether or not the program
+// still holds the surface's own handle.
+@c(
+    type: "cairo_t *",
+    release: "cairo_destroy",
+    retain: "cairo_reference",
+    attach: "cairo_set_user_data(self, key, data, destroy)",
+    key: "cairo_user_data_key_t",
+)
 class Context
   @c("cairo_status_t cairo_status(cairo_t *self)")
   private statusRaw() -> Result[unit, int]

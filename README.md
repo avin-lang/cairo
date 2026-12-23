@@ -15,11 +15,11 @@ The package finds Cairo with `pkg-config` (the modules `cairo`, `cairo-pdf`, `ca
 
 ## Using it
 
-The package needs Avin 0.0.81 or later. Name it in your package's `avin.hocon`:
+The package needs Avin 0.0.82 or later. Name it in your package's `avin.hocon`:
 
 ```hocon
 dependencies {
-  cairo { git = "github.com/avin-lang/cairo", version = "0.1.2" }
+  cairo { git = "github.com/avin-lang/cairo", version = "0.1.3" }
 }
 ```
 

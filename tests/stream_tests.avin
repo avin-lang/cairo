@@ -1,0 +1,192 @@
+module tests
+
+// PDF documents written through a function: the same bytes a file would hold, completed by `finish` or
+// `close`, a function that cannot take the bytes, and the function kept for as long as the surface.
+import avin.c.ByteView
+
+import dev.avinlang.cairo.{
+  Argb32, Context, CreateDate, Status, Success, Surface, V14, WriteError, imageSurface, pdfSurface,
+  pdfSurfaceTo
+}
+
+// The bytes a document's function was given, and how many calls gave them.
+private class Sink
+  val bytes = Buffer[byte]()
+  var calls = 0
+
+  take(chunk: ByteView) -> Status =
+    bytes.appendAll(chunk.copy())
+    calls += 1
+    Success
+
+  text() -> string = string.fromUtf8Lossy(bytes.toArray())
+
+  complete() -> bool = text().endsWith("%%EOF\n")
+
+// A PDF surface of 100 by 100 points writing to `sink`.
+private streamTo(sink: Sink) -> Surface = made(pdfSurfaceTo(chunk -> sink.take(chunk), 100, 100))
+
+// Draws a page holding a square and ends it.
+private page(cr: Context)
+  cr.rectangle(10, 10, 50, 50)
+  cr.fill()
+  cr.showPage()
+
+// Draws the same document, dated the same, on any PDF surface.
+private document(pdf: Surface)
+  pdf.restrictToVersion(V14)
+  pdf.setMetadata(CreateDate, "2026-06-12T00:00:00Z")
+  val cr = made(pdf.context())
+  page(cr)
+  page(cr)
+  made(cr.status())
+  made(pdf.finish())
+
+@test("a document written through a function is byte for byte the one written to a file")
+sameAsPdfFile()
+  val path = s"${scratch()}/same.pdf"
+  document(made(pdfSurface(path, 100, 100)))
+  val sink = Sink()
+  document(streamTo(sink))
+  assertEq(sink.bytes.toArray(), bytesOf(path))
+  assert(sink.text().startsWith("%PDF-1.4\n"))
+  assert(sink.complete())
+  assertEq(occurrences(sink.text(), "/Type /Page\n"), 2)
+
+@test("finish completes the document, and neither a second finish nor close writes more")
+finishOnce()
+  val sink = Sink()
+  val pdf = streamTo(sink)
+  page(made(pdf.context()))
+  assert(not sink.complete())
+  made(pdf.finish())
+  assert(sink.complete())
+  val (length, calls) = (sink.bytes.length, sink.calls)
+  made(pdf.finish())
+  pdf.close()
+  pdf.close()
+  assertEq((sink.bytes.length, sink.calls), (length, calls))
+
+@test("close completes a document that was not finished")
+closeCompletes()
+  val sink = Sink()
+  val pdf = streamTo(sink)
+  page(made(pdf.context()))
+  pdf.close()
+  assert(sink.complete())
+  assertEq(occurrences(sink.text(), "%%EOF"), 1)
+
+@test("closing the surface finishes it under a context still drawing, whose drawing then fails")
+closedUnderContext()
+  val sink = Sink()
+  val pdf = streamTo(sink)
+  val cr = made(pdf.context())
+  page(cr)
+  pdf.close()
+  val length = sink.bytes.length
+  page(cr)
+  assertEq(code(cr.status()), 12)
+  assertEq(sink.bytes.length, length)
+
+@test("closing the handle of a surface that writes to no function does not finish it")
+closedFileSurface()
+  val path = s"${scratch()}/open.pdf"
+  val pdf = made(pdfSurface(path, 100, 100))
+  val cr = made(pdf.context())
+  pdf.close()
+  page(cr)
+  assertEq(code(cr.status()), 0)
+  made(cr.target().finish())
+  assert(textOf(path).endsWith("%%EOF\n"))
+  val image = made(imageSurface(Argb32, 4, 4))
+  val icr = made(image.context())
+  image.close()
+  icr.paint()
+  assertEq(code(icr.status()), 0)
+  assertEq(alphaAt(icr.target(), 1, 1), 255)
+
+@test("a function answering WriteError is called no more, and finish answers the failure")
+writeFails()
+  var calls = 0
+
+  refuse(_: ByteView) -> Status =
+    calls += 1
+    WriteError
+
+  val pdf = made(pdfSurfaceTo(refuse, 100, 100))
+  val cr = made(pdf.context())
+  page(cr)
+  page(cr)
+  val e = failure(pdf.finish())
+  assertEq(e.code, 11)
+  assertEq(e.message, "error while writing to output stream")
+  assertEq(calls, 1)
+
+@test("a function that fails part of the way keeps what it took, a document with no end")
+writeFailsLater()
+  val sink = Sink()
+
+  some(chunk: ByteView) -> Status = if sink.calls < 2 then sink.take(chunk) else WriteError
+
+  val pdf = made(pdfSurfaceTo(some, 100, 100))
+  page(made(pdf.context()))
+  assertEq(code(pdf.finish()), 11)
+  assertEq(sink.calls, 2)
+  assert(sink.text().startsWith("%PDF-"))
+  assert(not sink.complete())
+
+// A context drawing to `sink`, the only thing left holding its surface.
+private contextOnly(sink: Sink) -> Context = made(streamTo(sink).context())
+
+@test("the context keeps the surface and its function: a document is completed through it alone")
+contextKeepsFunction()
+  val sink = Sink()
+  val cr = contextOnly(sink)
+  for _ in 0..<20
+    page(cr)
+    assertEq(churn(), 6000)
+  made(cr.status())
+  made(cr.target().finish())
+  assert(sink.complete())
+  assertEq(occurrences(sink.text(), "/Type /Page\n"), 20)
+
+@test("surfaces dropped without finish are collected without harm, their documents without an end")
+droppedStreams()
+  val sinks = Buffer[Sink]()
+  for _ in 0..<50
+    val sink = Sink()
+    page(contextOnly(sink))
+    sinks.append(sink)
+    assertEq(churn(), 6000)
+  assertEq(sinks.toArray().count(s -> s.complete()), 0)
+
+@test("documents written side by side each hold their own pages")
+sideBySide()
+  val (a, b) = (Sink(), Sink())
+  val (first, second) = (streamTo(a), streamTo(b))
+  val (ca, cb) = (made(first.context()), made(second.context()))
+  page(ca)
+  page(cb)
+  page(ca)
+  made(second.finish())
+  made(first.finish())
+  assertEq(occurrences(a.text(), "/Type /Page\n"), 2)
+  assertEq(occurrences(b.text(), "/Type /Page\n"), 1)
+
+@test(should_trap: "`Surface` is closed")
+closedStreamFinish()
+  val pdf = streamTo(Sink())
+  pdf.close()
+  val _ = pdf.finish() // the call traps before it answers
+
+@test(should_trap: "was closed when it returned")
+chunkKept()
+  val kept = Buffer[ByteView]()
+
+  keep(chunk: ByteView) -> Status =
+    kept.append(chunk)
+    Success
+
+  val pdf = made(pdfSurfaceTo(keep, 100, 100))
+  made(pdf.finish())
+  println(kept(0)(0))

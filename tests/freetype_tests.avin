@@ -5,8 +5,8 @@ module tests
 // font drawn along its weight axis. The fonts are PT Sans and Quicksand, each with its SIL Open Font
 // License beside it under `tests/fonts`.
 import dev.avinlang.cairo.{
-  Argb32, Context, FontFace, Glyph, InvalidClusters, ScaledFont, Success, Surface, TextCluster, fontFace, fontOptions,
-  identityMatrix, imageSurface, pdfSurface, scaledFont, scalingMatrix
+  Argb32, Context, FontFace, Glyph, InvalidClusters, ScaledFont, Success, Surface, TextCluster,
+  fontFace, fontOptions, identityMatrix, imageSurface, pdfSurface, scaledFont, scalingMatrix
 }
 
 import dev.avinlang.freetype.{Face, LoadFlags, library}
@@ -81,7 +81,9 @@ glyphsDiffer()
   assertEq(drawn('W'), drawn('W'))
   assert(drawn('i') > 0)
 
-@test("the font face keeps the FreeType face: glyphs draw after every handle but the context is out of reach")
+@test(
+  "the font face keeps the FreeType face: glyphs draw after every handle but the context is out of reach"
+)
 faceKept()
   val surface = made(imageSurface(Argb32, 60, 40))
   val cr = ptSansContext(surface)
@@ -92,7 +94,9 @@ faceKept()
   assertEq(cr.statusKind(), Success)
   assert(ink(surface) > 50)
 
-@test("a scaled font keeps the font face and its FreeType face after the font face's handle is closed")
+@test(
+  "a scaled font keeps the font face and its FreeType face after the font face's handle is closed"
+)
 scaledFontKeepsFace()
   val face = open(ptSansPath)
   val index = long(face.charIndex('M'))
@@ -105,12 +109,7 @@ scaledFontKeepsFace()
   assert(extents.xAdvance > extents.width)
   assertEq(code(scaled.status()), 0)
 
-// TODO: un-ignore when avin holds a handle kept through `attach:` by a reference of its own, so the
-// kept handle's `close()` cannot free what C still uses.
-@test(
-    "a FreeType face closed by its own handle is still the font face's to draw with",
-    ignore: "avin: close() of a handle kept through attach: frees it under the C object that keeps it"
-)
+@test("a FreeType face closed by its own handle is still the font face's to draw with")
 closedFaceKept()
   val face = open(ptSansPath)
   val index = long(face.charIndex('M'))
@@ -123,7 +122,7 @@ closedFaceKept()
 @test("font faces made, used and dropped in turn are collected without harm")
 facesInTurn()
   var total = 0
-  for i in 0 ..< 12
+  for i in 0..<12
     val surface = made(imageSurface(Argb32, 40, 40))
     val cr = ptSansContext(surface)
     cr.showGlyphs([Glyph(long(36 + i), 4, 30)])
@@ -193,7 +192,7 @@ glyphsToPdf()
   ecr.showPage()
   made(empty.finish())
   val blank = bytesOf(s"$dir/blank.pdf")
-  assert(!holds(blank, "/FontFile"))
+  assert(not holds(blank, "/FontFile"))
   assert(bytes.length > blank.length)
 
 @test("showTextGlyphs draws the glyphs and gives a PDF the text they draw")
@@ -260,7 +259,7 @@ variationsRoundTrip()
   assertEq(options.variations(), Some(""))
   options.clearVariations()
   assertEq(options.variations(), None)
-  assert(!options.equal(copy))
+  assert(not options.equal(copy))
   assertEq(code(options.status()), 0)
 
 // Quicksand at 40 units with `variations`, or at its default for `None`.
@@ -280,7 +279,9 @@ private inkOf(font: ScaledFont, index: long) -> int =
   made(cr.status())
   ink(surface)
 
-@test("a variable font is drawn along its weight axis: bolder covers more, and the default is the lightest")
+@test(
+  "a variable font is drawn along its weight axis: bolder covers more, and the default is the lightest"
+)
 weightAxis()
   val face = open(quicksandPath)
   val index = long(face.charIndex('H'))
@@ -306,6 +307,10 @@ weightAxisEdges()
   val sIndex = long(fixed.charIndex('H'))
   val options = made(fontOptions())
   options.setVariations("wght=700")
-  val varied = made(scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), options))
-  val plain = made(scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), made(fontOptions())))
+  val varied = made(
+    scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), options)
+  )
+  val plain = made(
+    scaledFont(made(fontFace(fixed)), scalingMatrix(40, 40), identityMatrix(), made(fontOptions()))
+  )
   assertEq(inkOf(varied, sIndex), inkOf(plain, sIndex))

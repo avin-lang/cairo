@@ -5,12 +5,14 @@ module tests
 import avin.math
 
 import dev.avinlang.cairo.{
-  A1, A8, Add, Alpha, Antialias, Argb32, Atop, Best, Bevel, Bilinear, Bold, Butt, Clear, Color, ColorAlpha, ColorBurn,
-  ColorDodge, Content, Darken, Default, Dest, DestAtop, DestIn, DestOut, DestOver, Difference, EvenOdd, Exclusion,
-  Extend, Fast, Filter, FillRule, Format, FontSlant, FontWeight, Gaussian, Good, Gray, HardLight, HslColor, HslHue,
-  HslLuminosity, HslSaturation, In, Italic, Lighten, LineCap, LineJoin, Miter, Multiply, Nearest, Oblique, Operator,
-  Out, Over, Overlay, Pad, Reflect, Regular, Repeat, Rgb16565, Rgb24, Rgb30, Rgb96f, Rgba128f, Round, Saturate, Screen,
-  SoftLight, Source, Square, Status, Subpixel, Upright, Winding, Xor, describe, imageSurface, pdfSurface, solidRgb
+  A1, A8, Add, Alpha, Antialias, Argb32, Atop, Best, Bevel, Bilinear, Bold, Butt, Clear, Color,
+  ColorAlpha, ColorBurn, ColorDodge, Content, Darken, Default, Dest, DestAtop, DestIn, DestOut,
+  DestOver, Difference, EvenOdd, Exclusion, Extend, Fast, Filter, FillRule, Format, FontSlant,
+  FontWeight, Gaussian, Good, Gray, HardLight, HslColor, HslHue, HslLuminosity, HslSaturation, In,
+  Italic, Lighten, LineCap, LineJoin, Miter, Multiply, Nearest, Oblique, Operator, Out, Over,
+  Overlay, Pad, Reflect, Regular, Repeat, Rgb16565, Rgb24, Rgb30, Rgb96f, Rgba128f, Round, Saturate,
+  Screen, SoftLight, Source, Square, Status, Subpixel, Upright, Winding, Xor, describe,
+  imageSurface, pdfSurface, solidRgb
 }
 
 // Whether two numbers are within a millionth.
@@ -21,9 +23,9 @@ operators()
   val cr = canvas(4, 4)
   assertEq(cr.operator(), Over)
   val all = [
-    Clear, Source, Over, In, Out, Atop, Dest, DestOver, DestIn, DestOut, DestAtop, Xor, Add, Saturate, Multiply, Screen,
-    Overlay, Darken, Lighten, ColorDodge, ColorBurn, HardLight, SoftLight, Difference, Exclusion, HslHue, HslSaturation,
-    HslColor, HslLuminosity
+    Clear, Source, Over, In, Out, Atop, Dest, DestOver, DestIn, DestOut, DestAtop, Xor, Add,
+    Saturate, Multiply, Screen, Overlay, Darken, Lighten, ColorDodge, ColorBurn, HardLight,
+    SoftLight, Difference, Exclusion, HslHue, HslSaturation, HslColor, HslLuminosity
   ]
   assertEq(all.length, 29)
   for op in all
@@ -35,7 +37,15 @@ operators()
 drawingModes()
   val cr = canvas(4, 4)
   assertEq(cr.antialias(), Antialias.Default)
-  for a in [Antialias.None, Gray, Subpixel, Antialias.Fast, Antialias.Good, Antialias.Best, Antialias.Default]
+  for a in [
+    Antialias.None,
+    Gray,
+    Subpixel,
+    Antialias.Fast,
+    Antialias.Good,
+    Antialias.Best,
+    Antialias.Default,
+  ]
     cr.setAntialias(a)
     assertEq(cr.antialias(), a)
   assertEq(cr.fillRule(), Winding)
@@ -56,7 +66,7 @@ drawingModes()
 formatsAndContents()
   val formats = [Argb32, Rgb24, A8, A1, Rgb16565, Rgb30, Rgb96f, Rgba128f]
   val contents = [ColorAlpha, Color, Alpha, Alpha, Color, Color, Color, ColorAlpha]
-  for i in 0 ..< formats.length
+  for i in 0..<formats.length
     val s = made(imageSurface(formats(i), 2, 2))
     assertEq(s.format(), Some(formats(i)))
     assertEq(s.content(), contents(i))
@@ -151,7 +161,7 @@ everyStatus()
     Status.Win32GdiError,
     Status.TagError,
     Status.DwriteError,
-    Status.SvgFontError
+    Status.SvgFontError,
   ]
   assertEq(all.length, 45)
   for s in all
@@ -221,7 +231,9 @@ singularTransform()
   assertEq(cr.statusKind(), Status.InvalidMatrix)
   assertEq(failure(cr.status()).code, 5)
 
-@test("a 10 by 10 rectangle's extents: fill and path are its corners, stroke adds half the line width")
+@test(
+  "a 10 by 10 rectangle's extents: fill and path are its corners, stroke adds half the line width"
+)
 rectangleExtents()
   val cr = canvas(40, 40)
   cr.rectangle(0, 0, 10, 10)
@@ -242,7 +254,9 @@ emptyAndScaledExtents()
   assertEq(cr.fillExtents(), (1.0, 2.0, 4.0, 6.0))
   assertEq(cr.pathExtents(), (1.0, 2.0, 4.0, 6.0))
 
-@test("clip extents are the surface until a clip narrows them, and in_clip, clip and reset_clip agree")
+@test(
+  "clip extents are the surface until a clip narrows them, and in_clip, clip and reset_clip agree"
+)
 clipping()
   val cr = canvas(20, 20)
   assertEq(cr.clipExtents(), (0.0, 0.0, 20.0, 20.0))

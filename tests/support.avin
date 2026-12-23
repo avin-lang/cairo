@@ -24,7 +24,9 @@ code[T](r: Result[T, CairoError]) -> int = r match
 scratch() -> string = fs.createTempDir("avin-cairo").getOrElse(fail("no temporary directory"))
 
 // An ARGB32 image surface of `width` by `height` pixels and a context drawing on it.
-canvas(width: int, height: int) -> Context = made(made(imageSurface(Argb32, width, height)).context())
+canvas(width: int, height: int) -> Context = made(
+  made(imageSurface(Argb32, width, height)).context()
+)
 
 // The reference program's `setsourcergba.png` drawn on a new 120 by 120 ARGB32 surface: three
 // translucent squares over a black cross.
@@ -54,7 +56,7 @@ squares() -> Surface =
 // Enough allocation for the collector to run, under stress or not: 6000, the elements allocated.
 churn() -> int =
   var total = 0
-  for i in 0 ..< 2000
+  for i in 0..<2000
     total += [i, i + 1, i + 2].length
   total
 
@@ -69,12 +71,14 @@ octet(bytes: Array[byte], at: int) -> int = int(bytes(at))
 
 // The big-endian 32-bit number at `at`.
 word(bytes: Array[byte], at: int) -> int =
-  ((octet(bytes, at) * 256 + octet(bytes, at + 1)) * 256 + octet(bytes, at + 2)) * 256 + octet(bytes, at + 3)
+  (
+    (octet(bytes, at) * 256 + octet(bytes, at + 1)) * 256 + octet(bytes, at + 2)
+  ) * 256 + octet(bytes, at + 3)
 
 // Whether `bytes` begin with PNG's eight-byte signature.
 isPng(bytes: Array[byte]) -> bool =
   val signature = [137, 80, 78, 71, 13, 10, 26, 10]
-  bytes.length >= 8 and (0 ..< 8).forall(i -> octet(bytes, i) == signature(i))
+  bytes.length >= 8 and (0..<8).forall(i -> octet(bytes, i) == signature(i))
 
 // What a PNG file's header says: its width, height, bit depth and colour type, as one line.
 pngHeader(path: string) -> string =
@@ -87,7 +91,7 @@ pngHeader(path: string) -> string =
 ink(surface: Surface) -> int =
   val px = surface.pixels().getOrElse(fail("no pixel view"))
   var n = 0
-  for i in 0 ..< px.length
+  for i in 0..<px.length
     if int(px(i)) != 0 then n += 1
   n
 

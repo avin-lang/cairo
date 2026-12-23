@@ -5,8 +5,8 @@ module tests
 import avin.math
 
 import dev.avinlang.cairo.{
-  A8, Alpha, Argb32, ColorAlpha, InvalidPopGroup, NoCurrentPoint, Success, imageSurface, matrix, scalingMatrix,
-  solidRgba, surfacePattern, translationMatrix
+  A8, Alpha, Argb32, ColorAlpha, InvalidPopGroup, NoCurrentPoint, Success, imageSurface, matrix,
+  scalingMatrix, solidRgba, surfacePattern, translationMatrix
 }
 
 private close(a: real, b: real) -> bool = math.abs(a - b) < 1e-6
@@ -44,14 +44,14 @@ subPath()
   cr.lineTo(1, 0)
   assert(cr.hasCurrentPoint())
   cr.newSubPath()
-  assert(!cr.hasCurrentPoint())
+  assert(not cr.hasCurrentPoint())
   cr.arc(30, 30, 5, 0, math.Pi)
   val (left, top, _, _) = cr.pathExtents()
   assert(close(left, 0.0))
   assert(close(top, 0.0))
   val alone = canvas(40, 40)
   alone.newSubPath()
-  assert(!alone.hasCurrentPoint())
+  assert(not alone.hasCurrentPoint())
   alone.arc(30, 30, 5, 0, math.Pi)
   val (l, t, r, b) = alone.pathExtents()
   assert(close(l, 25.0))
@@ -74,7 +74,7 @@ negativeArc()
   assert(close(btop, 10.0))
   assert(close(bright, 30.0))
   assert(close(bbottom, 30.0))
-  assertEq(back.currentPoint().map(p -> close(p.0, 20.0) && close(p.1, 30.0)), Some(true))
+  assertEq(back.currentPoint().map(p -> close(p.0, 20.0) and close(p.1, 30.0)), Some(true))
 
 @test("the miter limit is 10 and the tolerance 0.1 until set, and each reads back what was set")
 miterAndTolerance()
@@ -160,7 +160,9 @@ surfacePatternPaints()
   assertEq(alphaAt(dest, 14, 14), 0)
   assertEq(ink(dest), 4 * 4)
 
-@test("a surface pattern holds its surface after the surface's handle is closed and the collector runs")
+@test(
+  "a surface pattern holds its surface after the surface's handle is closed and the collector runs"
+)
 surfacePatternOutlivesHandle()
   val tile = made(imageSurface(Argb32, 4, 4))
   val tcr = made(tile.context())
@@ -240,7 +242,9 @@ groupAsPattern()
   assertEq(alphaAt(dest, 1, 1), 0)
   assertEq(alphaAt(dest, 5, 5), 0)
 
-@test("groups nest: each pop ends the group begun last, and the outer one holds the inner one's paint")
+@test(
+  "groups nest: each pop ends the group begun last, and the outer one holds the inner one's paint"
+)
 nestedGroups()
   val dest = made(imageSurface(Argb32, 8, 8))
   val cr = made(dest.context())

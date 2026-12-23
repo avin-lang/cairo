@@ -2,11 +2,20 @@ module tests
 
 // Text turned into glyphs by a scaled font, with and without the clusters mapping the glyphs back to
 // the text's bytes: ASCII, characters of two, three and four bytes, empty text, and a font in error.
-import dev.avinlang.cairo.{ScaledFont, TextCluster, fontOptions, identityMatrix, scaledFont, scalingMatrix, toyFontFace}
+import dev.avinlang.cairo.{
+  ScaledFont, TextCluster, fontOptions, identityMatrix, scaledFont, scalingMatrix, toyFontFace
+}
 
 // A sans-serif font 20 units high.
 private font() -> ScaledFont =
-  made(scaledFont(made(toyFontFace("sans-serif")), scalingMatrix(20, 20), identityMatrix(), made(fontOptions())))
+  made(
+    scaledFont(
+      made(toyFontFace("sans-serif")),
+      scalingMatrix(20, 20),
+      identityMatrix(),
+      made(fontOptions()),
+    )
+  )
 
 // The bytes and glyphs the clusters cover, summed.
 private covered(clusters: Array[TextCluster]) -> (int, int) =
@@ -23,7 +32,7 @@ asciiGlyphs()
   assertEq(glyphs.length, 5)
   assertEq(glyphs(0).x, 10.0)
   assertEq(glyphs(0).y, 30.0)
-  for i in 1 ..< glyphs.length
+  for i in 1..<glyphs.length
     assert(glyphs(i - 1).x < glyphs(i).x)
     assertEq(glyphs(i).y, 30.0)
   assertEq(glyphs(2).index, glyphs(3).index)
@@ -66,7 +75,9 @@ sameGlyphs()
   val text = "Grüße, 日本"
   assertEq(made(f.textToGlyphsAndClusters(text, 3, 4)).glyphs, made(f.textToGlyphs(text, 3, 4)))
 
-@test("characters of two, three and four bytes are one glyph each, their clusters as long as their encodings")
+@test(
+  "characters of two, three and four bytes are one glyph each, their clusters as long as their encodings"
+)
 multiByteClusters()
   val text = "aé日😀z"
   assertEq(text.byteLength, 11)
@@ -96,7 +107,7 @@ fontInError()
 manyShapings()
   val f = font()
   var total = 0
-  for i in 0 ..< 1000
+  for i in 0..<1000
     total += made(f.textToGlyphsAndClusters("héllo")).clusters.length
     total += made(f.textToGlyphs("abc")).length
     if i rem 100 == 0 then churn()

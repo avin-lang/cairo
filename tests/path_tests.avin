@@ -3,7 +3,10 @@ module tests
 // Copied paths: a path's segments exactly, flattened curves, appending a copy back, an empty path,
 // the clip as a list of rectangles, and the copies freed under collection.
 import avin.math.Pi
-import dev.avinlang.cairo.{Close, ClosePath, Curve, CurveTo, Line, LineTo, Move, MoveTo, Path, PathDataType, Rectangle}
+
+import dev.avinlang.cairo.{
+  Close, ClosePath, Curve, CurveTo, Line, LineTo, Move, MoveTo, Path, PathDataType, Rectangle
+}
 
 private shape() -> Path =
   val cr = canvas(100, 100)
@@ -105,7 +108,7 @@ rotatedClip()
 @test("a thousand copies are each freed once under collection")
 manyCopies()
   var total = 0
-  for i in 0 ..< 1000
+  for i in 0..<1000
     val p = shape()
     total += p.size()
     if i rem 100 == 0 then churn()

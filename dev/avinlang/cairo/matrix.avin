@@ -15,7 +15,14 @@ data Rectangle(x: real, y: real, width: real, height: real)
 // What a piece of text measures, in user units: where its ink begins, how big the ink is, and how far
 // the current point moves after it.
 @c(struct: "cairo_text_extents_t")
-data TextExtents(xBearing: real, yBearing: real, width: real, height: real, xAdvance: real, yAdvance: real)
+data TextExtents(
+    xBearing: real,
+    yBearing: real,
+    width: real,
+    height: real,
+    xAdvance: real,
+    yAdvance: real,
+)
 
 // What a font measures, in user units: how far it reaches above and below the baseline, the distance
 // between lines, and the widest advance.
@@ -55,17 +62,30 @@ private rotateRaw(matrix: Matrix, radians: real) -> Matrix
 @c("cairo_status_t cairo_matrix_invert(inout cairo_matrix_t *matrix)")
 private invertRaw(matrix: Matrix) -> Result[Matrix, int]
 
-@c("void cairo_matrix_multiply(out cairo_matrix_t *result, const cairo_matrix_t *a, const cairo_matrix_t *b)")
+@c(
+  "void cairo_matrix_multiply(out cairo_matrix_t *result, const cairo_matrix_t *a, const cairo_matrix_t *b)"
+)
 private multiplyRaw(a: Matrix, b: Matrix) -> Matrix
 
-@c("void cairo_matrix_transform_point(const cairo_matrix_t *matrix, inout double *x, inout double *y)")
+@c(
+  "void cairo_matrix_transform_point(const cairo_matrix_t *matrix, inout double *x, inout double *y)"
+)
 private transformPointRaw(matrix: Matrix, x: real, y: real) -> (real, real)
 
-@c("void cairo_matrix_transform_distance(const cairo_matrix_t *matrix, inout double *dx, inout double *dy)")
+@c(
+  "void cairo_matrix_transform_distance(const cairo_matrix_t *matrix, inout double *dx, inout double *dy)"
+)
 private transformDistanceRaw(matrix: Matrix, dx: real, dy: real) -> (real, real)
 
 // The matrix of the six numbers, as Cairo's `cairo_matrix_init` makes it.
-matrix(xx: real, yx: real, xy: real, yy: real, x0: real, y0: real) -> Matrix = initRaw(xx, yx, xy, yy, x0, y0)
+matrix(
+    xx: real,
+    yx: real,
+    xy: real,
+    yy: real,
+    x0: real,
+    y0: real,
+) -> Matrix = initRaw(xx, yx, xy, yy, x0, y0)
 
 // The matrix that leaves every point where it is.
 identityMatrix() -> Matrix = identityRaw()

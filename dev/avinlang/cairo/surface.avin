@@ -13,13 +13,16 @@ import avin.c.{ByteBlock, ByteView, MutByteView}
 
 // A surface, counted by Cairo: the handle holds one reference, and every context drawing on the
 // surface holds another, so the surface lives while anything draws on it. A surface made over a block
-// of bytes keeps it by Cairo's own count, so the block lives as long as Cairo's surface does.
+// of bytes keeps it by Cairo's own count, so the block lives as long as Cairo's surface does. A surface
+// writing through a function keeps the function as long as its handle, and is finished when that
+// handle is closed, since Cairo has no other way to be told not to call it.
 @c(
     type: "cairo_surface_t *",
     release: "cairo_surface_destroy",
     retain: "cairo_surface_reference",
     attach: "cairo_surface_set_user_data(self, key, data, destroy)",
-    key: "cairo_user_data_key_t"
+    key: "cairo_user_data_key_t",
+    forget: "cairo_surface_finish(self)",
 )
 class Surface
   @c("cairo_status_t cairo_surface_status(cairo_surface_t *self)")
@@ -88,7 +91,9 @@ class Surface
     val (x, y, w, h) = inkExtentsRaw()
     Rectangle(x, y, w, h)
 
-  @c("cairo_bool_t cairo_recording_surface_get_extents(cairo_surface_t *self, out cairo_rectangle_t *extents)")
+  @c(
+    "cairo_bool_t cairo_recording_surface_get_extents(cairo_surface_t *self, out cairo_rectangle_t *extents)"
+  )
   private extentsRaw() -> (bool, Rectangle)
 
   // The bounds a recording surface was made with; `None` for an unbounded one, and for any surface
@@ -105,7 +110,7 @@ class Surface
       "unsigned char *cairo_image_surface_get_data(cairo_surface_t *self)",
       view,
       writable,
-      length: "cairo_image_surface_get_stride(self) * cairo_image_surface_get_height(self)"
+      length: "cairo_image_surface_get_stride(self) * cairo_image_surface_get_height(self)",
   )
   private dataRaw() -> Option[MutByteView]
 
@@ -122,7 +127,9 @@ class Surface
   markDirty()
 
   // Tells Cairo only the rectangle of `width` by `height` pixels at `x`, `y` was changed.
-  @c("void cairo_surface_mark_dirty_rectangle(cairo_surface_t *self, int x, int y, int width, int height)")
+  @c(
+    "void cairo_surface_mark_dirty_rectangle(cairo_surface_t *self, int x, int y, int width, int height)"
+  )
   markDirtyRectangle(x: int, y: int, width: int, height: int)
 
   @c("cairo_status_t cairo_surface_write_to_png(cairo_surface_t *self, const char *filename)")
@@ -159,23 +166,64 @@ class Surface
   // inverted, one of zero or one that is not a number, is `Err` and leaves the scale as it was.
   setDeviceScale(x: real, y: real) -> Result[unit, CairoError] =
     val area = x * y
-    if area == 0.0 || area != area || area - area != 0.0 then Err(cairoError(invalidMatrix))
+    if area == 0.0 or area != area or area - area != 0.0 then Err(cairoError(invalidMatrix))
     else
       status()?
       setDeviceScaleRaw(x, y)
       Ok(())
 
   // The scale `setDeviceScale` gave; (1, 1) to begin with.
-  @c("void cairo_surface_get_device_scale(cairo_surface_t *self, out double *x_scale, out double *y_scale)")
+  @c(
+    "void cairo_surface_get_device_scale(cairo_surface_t *self, out double *x_scale, out double *y_scale)"
+  )
   deviceScale() -> (real, real)
 
   // Moves what is drawn on the surface from now on by (`x`, `y`) device units.
-  @c("void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)")
+  @c(
+    "void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)"
+  )
   setDeviceOffset(x: real, y: real)
 
   // The offset `setDeviceOffset` gave; (0, 0) to begin with.
-  @c("void cairo_surface_get_device_offset(cairo_surface_t *self, out double *x_offset, out double *y_offset)")
+  @c(
+    "void cairo_surface_get_device_offset(cairo_surface_t *self, out double *x_offset, out double *y_offset)"
+  )
   deviceOffset() -> (real, real)
+
+  @c(
+    "cairo_status_t avin_cairo_surface_set_mime_copy(cairo_surface_t *self, const char *mime_type, const unsigned char *data, length(data) unsigned long length)"
+  )
+  private setMimeRaw(mimeType: string, data: Array[byte]) -> Result[unit, int]
+
+  // Attaches an encoded form of the surface's image to it, such as the JPEG file its pixels were
+  // decoded from (`mimeJpeg`). A PDF or SVG surface it is painted on then embeds those bytes as they
+  // are, neither encoding the pixels again nor losing any quality; other surfaces, and data that is not
+  // what its type says, use the pixels. The bytes are copied, and replace any of that type attached
+  // before. Drawing on the surface afterwards drops them, since they are its image no longer.
+  setMimeData(mimeType: string, data: Array[byte]) -> Result[unit, CairoError] =
+    setMimeRaw(mimeType, data).mapErr(cairoError)
+
+  @c("cairo_status_t avin_cairo_surface_clear_mime(cairo_surface_t *self, const char *mime_type)")
+  private clearMimeRaw(mimeType: string) -> Result[unit, int]
+
+  // Takes away the data of type `mimeType` that `setMimeData` attached; nothing if there is none.
+  clearMimeData(
+      mimeType: string
+  ) -> Result[unit, CairoError] = clearMimeRaw(mimeType).mapErr(cairoError)
+
+  @c(
+      "void cairo_surface_get_mime_data(cairo_surface_t *self, const char *mime_type, out const unsigned char **data, out unsigned long *length)",
+      bytes: "data",
+      length: "length",
+  )
+  private mimeDataRaw(mimeType: string) -> (Option[Array[byte]], long)
+
+  // A copy of the data of type `mimeType` attached to the surface; `None` if there is none.
+  mimeData(mimeType: string) -> Option[Array[byte]] = mimeDataRaw(mimeType).0
+
+  // Whether this surface, painted with one that has data of type `mimeType`, can embed the data.
+  @c("cairo_bool_t cairo_surface_supports_mime_type(cairo_surface_t *self, const char *mime_type)")
+  supportsMimeType(mimeType: string) -> bool
 
   @c("void cairo_surface_finish(cairo_surface_t *self)")
   private finishRaw()
@@ -190,7 +238,9 @@ class Surface
   @c("void cairo_surface_show_page(cairo_surface_t *self)")
   showPage()
 
-  @c("void cairo_pdf_surface_restrict_to_version(cairo_surface_t *self, cairo_pdf_version_t version)")
+  @c(
+    "void cairo_pdf_surface_restrict_to_version(cairo_surface_t *self, cairo_pdf_version_t version)"
+  )
   private restrictRaw(version: int)
 
   // Restricts a PDF surface to a version of PDF, which its document's header names. Called before
@@ -198,10 +248,14 @@ class Surface
   restrictToVersion(version: PdfVersion) = restrictRaw(pdfVersionCode(version))
 
   // Changes the size of a PDF surface's pages from the next page on, in points.
-  @c("void cairo_pdf_surface_set_size(cairo_surface_t *self, double width_in_points, double height_in_points)")
+  @c(
+    "void cairo_pdf_surface_set_size(cairo_surface_t *self, double width_in_points, double height_in_points)"
+  )
   setSize(widthInPoints: real, heightInPoints: real)
 
-  @c("void cairo_pdf_surface_set_metadata(cairo_surface_t *self, cairo_pdf_metadata_t metadata, const char *utf8)")
+  @c(
+    "void cairo_pdf_surface_set_metadata(cairo_surface_t *self, cairo_pdf_metadata_t metadata, const char *utf8)"
+  )
   private setMetadataRaw(metadata: int, text: string)
 
   // Sets one of a PDF document's metadata entries. Dates are written in ISO 8601 form,
@@ -209,7 +263,9 @@ class Surface
   setMetadata(metadata: PdfMetadata, text: string) = setMetadataRaw(pdfMetadataCode(metadata), text)
 
   // Sets a metadata entry of a PDF document that Cairo has no name for; an empty value removes it.
-  @c("void cairo_pdf_surface_set_custom_metadata(cairo_surface_t *self, const char *name, const char *value)")
+  @c(
+    "void cairo_pdf_surface_set_custom_metadata(cairo_surface_t *self, const char *name, const char *value)"
+  )
   setCustomMetadata(name: string, value: string)
 
   // Labels the current page of a PDF surface, as a viewer shows it in place of its number.
@@ -244,9 +300,15 @@ imageSurface(format: Format, width: int, height: int) -> Result[Surface, CairoEr
 // the block answers: so the binding answers that status as the error, and keeps nothing.
 @c(
     "cairo_surface_t *cairo_image_surface_create_for_data(unsigned char *pixels, cairo_format_t format, int width, int height, int stride)",
-    keeps: "pixels"
+    keeps: "pixels",
 )
-private surfaceForData(pixels: ByteBlock, format: Format, width: int, height: int, stride: int) -> Result[Surface, int]
+private surfaceForData(
+    pixels: ByteBlock,
+    format: Format,
+    width: int,
+    height: int,
+    stride: int,
+) -> Result[Surface, int]
 
 // A surface of `width` by `height` pixels in `format` drawing straight into `pixels`, `stride` bytes to
 // a row, which the surface keeps for as long as Cairo holds it. Cairo wants `stride` to be what
@@ -260,7 +322,7 @@ imageSurfaceOver(
     format: Format,
     width: int,
     height: int,
-    stride: int
+    stride: int,
 ) -> Result[Surface, CairoError] =
   if stride < 0 then Err(cairoError(invalidStride))
   else if long(pixels.length) < long(height) * long(stride) then Err(cairoError(invalidSize))
@@ -286,7 +348,9 @@ imageSurfaceFromPng(png: Array[byte]) -> Result[Surface, CairoError] =
 
   checked(readPngStream(fill))
 
-@c("cairo_surface_t *cairo_pdf_surface_create(const char *filename, double width_in_points, double height_in_points)")
+@c(
+  "cairo_surface_t *cairo_pdf_surface_create(const char *filename, double width_in_points, double height_in_points)"
+)
 private pdfSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: real) -> Surface
 
 // A surface writing a PDF document to the file at `path`, whose pages are `widthInPoints` by
@@ -295,7 +359,34 @@ private pdfSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: rea
 pdfSurface(path: string, widthInPoints: real, heightInPoints: real) -> Result[Surface, CairoError] =
   checked(pdfSurfaceRaw(path, widthInPoints, heightInPoints))
 
-@c("cairo_surface_t *cairo_svg_surface_create(const char *filename, double width_in_points, double height_in_points)")
+@c(
+    "cairo_surface_t *cairo_pdf_surface_create_for_stream(cairo_status_t (*write)(userdata void *closure, const unsigned char *data, length(data) unsigned int length), userdata void *closure, double width_in_points, double height_in_points)",
+    keeps: "write",
+)
+private pdfStreamRaw(
+    write: (ByteView) -> Status,
+    widthInPoints: real,
+    heightInPoints: real,
+) -> Surface
+
+// A surface writing a PDF document through `write`, which is given each run of the document's bytes in
+// order, as Cairo has them ready, and answers `Success`, or `WriteError` for bytes it could not take:
+// Cairo then calls it no more, and `finish` answers the failure. The view is valid only during the
+// call, so `write` copies what it means to keep.
+//
+// The document is complete once the surface is finished, which `finish()` and the handle's `close()`
+// both do. `finish()` is the one that says whether the document was written; a surface that is
+// collected with neither called never writes its end.
+pdfSurfaceTo(
+    write: (ByteView) -> Status,
+    widthInPoints: real,
+    heightInPoints: real,
+) -> Result[Surface, CairoError] =
+  checked(pdfStreamRaw(write, widthInPoints, heightInPoints))
+
+@c(
+  "cairo_surface_t *cairo_svg_surface_create(const char *filename, double width_in_points, double height_in_points)"
+)
 private svgSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: real) -> Surface
 
 // A surface writing an SVG document to the file at `path`, `widthInPoints` by `heightInPoints`. The
@@ -303,12 +394,17 @@ private svgSurfaceRaw(filename: string, widthInPoints: real, heightInPoints: rea
 svgSurface(path: string, widthInPoints: real, heightInPoints: real) -> Result[Surface, CairoError] =
   checked(svgSurfaceRaw(path, widthInPoints, heightInPoints))
 
-@c("cairo_surface_t *cairo_recording_surface_create(cairo_content_t content, const cairo_rectangle_t *extents)")
+@c(
+  "cairo_surface_t *cairo_recording_surface_create(cairo_content_t content, const cairo_rectangle_t *extents)"
+)
 private recordingSurfaceRaw(content: Content, extents: Option[Rectangle]) -> Surface
 
 // A surface that records what is drawn on it instead of rasterizing it, bounded by `extents`, or
 // unbounded for `None`. It holds `content`.
-recordingSurface(content: Content = ColorAlpha, extents: Option[Rectangle] = None) -> Result[Surface, CairoError] =
+recordingSurface(
+    content: Content = ColorAlpha,
+    extents: Option[Rectangle] = None,
+) -> Result[Surface, CairoError] =
   checked(recordingSurfaceRaw(content, extents))
 
 // Cairo's `CAIRO_STATUS_INVALID_MATRIX`.
@@ -372,6 +468,15 @@ data OutlineFlags(open: bool = false, bold: bool = false, italic: bool = false)
 
 private outlineFlagsCode(flags: OutlineFlags) -> int =
   (if flags.open then 1 else 0) + (if flags.bold then 2 else 0) + (if flags.italic then 4 else 0)
+
+// The types of data `Surface.setMimeData` attaches that PDF or SVG surfaces embed: JPEG, JPEG 2000 and
+// PNG images; the address of an image an SVG document links to; and a name that is the same for every
+// surface holding the same image, so that a document holds the image once.
+val mimeJpeg: string = "image/jpeg"
+val mimeJp2: string = "image/jp2"
+val mimePng: string = "image/png"
+val mimeUri: string = "text/x-uri"
+val mimeUniqueId: string = "application/x-cairo.uuid"
 
 // The parent of the top-level items of a PDF document's outline.
 val outlineRoot: int = 0

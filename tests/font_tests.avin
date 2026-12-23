@@ -4,8 +4,9 @@ module tests
 // arrays of none, one and many. Text is asserted by relations (wider for a longer string, taller for a
 // larger size) rather than by the pixels of whichever font the system picks.
 import dev.avinlang.cairo.{
-  Antialias, Bgr, Context, FontOptions, Full, Glyph, Gray, HintMetrics, HintStyle, Medium, Off, On, Rgb, Slight,
-  Subpixel, SubpixelOrder, Vbgr, Vrgb, fontOptions, identityMatrix, matrix, scaledFont, scalingMatrix, toyFontFace
+  Antialias, Bgr, Context, FontOptions, Full, Glyph, Gray, HintMetrics, HintStyle, Medium, Off, On,
+  Rgb, Slight, Subpixel, SubpixelOrder, Vbgr, Vrgb, fontOptions, identityMatrix, matrix, scaledFont,
+  scalingMatrix, toyFontFace
 }
 
 private options() -> FontOptions = made(fontOptions())
@@ -18,7 +19,7 @@ private texter(size: real) -> Context =
   cr
 
 private glyphsAt(count: int, spacing: real) -> Array[Glyph] =
-  (0 ..< count).map(i -> Glyph(36, 10.0 + spacing * real(i), 50.0)).toArray()
+  (0..<count).map(i -> Glyph(36, 10.0 + spacing * real(i), 50.0)).toArray()
 
 @test("a context's text extents grow with the string")
 textExtentsGrow()
@@ -91,7 +92,9 @@ scaledCtm()
   assertEq(font.ctm(), scalingMatrix(2, 3))
   assertEq(font.scaleMatrix(), scalingMatrix(20, 30))
 
-@test("a scaled font's face is a handle of its own, and the context's scaled font and face are lent")
+@test(
+  "a scaled font's face is a handle of its own, and the context's scaled font and face are lent"
+)
 scaledFace()
   val face = made(toyFontFace("sans-serif"))
   val font = made(scaledFont(face, scalingMatrix(12, 12), identityMatrix(), options()))
@@ -113,9 +116,13 @@ scaledSingular()
   assertEq(code(font.status()), 0)
   assertEq(font.textExtents("Hello").width, 0.0)
 
-@test("a scaled font's text extents grow with the string, and an empty glyph array measures nothing")
+@test(
+  "a scaled font's text extents grow with the string, and an empty glyph array measures nothing"
+)
 glyphExtentsOfNone()
-  val font = made(scaledFont(made(toyFontFace("sans-serif")), scalingMatrix(20, 20), identityMatrix(), options()))
+  val font = made(
+    scaledFont(made(toyFontFace("sans-serif")), scalingMatrix(20, 20), identityMatrix(), options())
+  )
   val none = font.glyphExtents([])
   assertEq(none.width, 0.0)
   assertEq(none.height, 0.0)
@@ -123,7 +130,9 @@ glyphExtentsOfNone()
 
 @test("glyph arrays of one and many: the extents of many span their positions")
 glyphExtentsOfMany()
-  val font = made(scaledFont(made(toyFontFace("sans-serif")), scalingMatrix(20, 20), identityMatrix(), options()))
+  val font = made(
+    scaledFont(made(toyFontFace("sans-serif")), scalingMatrix(20, 20), identityMatrix(), options())
+  )
   val one = font.glyphExtents(glyphsAt(1, 50.0))
   val five = font.glyphExtents(glyphsAt(5, 50.0))
   assert(one.width >= 0.0)
@@ -165,7 +174,15 @@ optionsRoundTrip()
   assertEq(o.subpixelOrder(), SubpixelOrder.Default)
   assertEq(o.hintStyle(), HintStyle.Default)
   assertEq(o.hintMetrics(), HintMetrics.Default)
-  for a in [Antialias.None, Gray, Subpixel, Antialias.Fast, Antialias.Good, Antialias.Best, Antialias.Default]
+  for a in [
+    Antialias.None,
+    Gray,
+    Subpixel,
+    Antialias.Fast,
+    Antialias.Good,
+    Antialias.Best,
+    Antialias.Default,
+  ]
     o.setAntialias(a)
     assertEq(o.antialias(), a)
   for s in [Rgb, Bgr, Vrgb, Vbgr, SubpixelOrder.Default]
@@ -247,7 +264,7 @@ closedOptions()
 
 @test("a thousand font options made and dropped are given back by their finalizers, each once")
 manyOptions()
-  for i in 0 ..< 1000
+  for i in 0..<1000
     val o = options()
     o.setHintStyle(if i rem 2 == 0 then Full else Slight)
     assertEq(code(o.status()), 0)
@@ -258,7 +275,7 @@ manyOptions()
 @test("a thousand scaled fonts made and dropped are given back by their finalizers")
 manyFonts()
   val face = made(toyFontFace("sans-serif"))
-  for i in 0 ..< 1000
+  for i in 0..<1000
     val size = real(8 + i rem 5)
     val f = made(scaledFont(face, scalingMatrix(size, size), identityMatrix(), options()))
     assertEq(code(f.status()), 0)

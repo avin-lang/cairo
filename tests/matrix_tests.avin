@@ -5,15 +5,23 @@ module tests
 import avin.math.Pi
 
 import dev.avinlang.cairo.{
-  Alpha, ColorAlpha, Matrix, Rectangle, identityMatrix, linearGradient, matrix, recordingSurface, rotationMatrix,
-  scalingMatrix, translationMatrix
+  Alpha, ColorAlpha, Matrix, Rectangle, identityMatrix, linearGradient, matrix, recordingSurface,
+  rotationMatrix, scalingMatrix, translationMatrix
 }
 
 // Whether every field of two matrices is within 1e-6 (`near`'s tolerance).
 private nearMatrix(a: Matrix, b: Matrix) -> bool =
-  near(a.xx, b.xx) and near(a.yx, b.yx) and near(a.xy, b.xy) and near(a.yy, b.yy) and near(a.x0, b.x0) and near(a.y0, b.y0)
+  near(
+    a.xx,
+    b.xx,
+  ) and near(
+    a.yx,
+    b.yx,
+  ) and near(a.xy, b.xy) and near(a.yy, b.yy) and near(a.x0, b.x0) and near(a.y0, b.y0)
 
-@test("the identity matrix, and the matrices made from the six numbers, a translation, a scale and a turn")
+@test(
+  "the identity matrix, and the matrices made from the six numbers, a translation, a scale and a turn"
+)
 makers()
   val id = identityMatrix()
   assertEq(id, Matrix(1.0, 0.0, 0.0, 1.0, 0.0, 0.0))
@@ -69,7 +77,12 @@ identityInverse()
 
 @test("a singular matrix cannot be inverted: InvalidMatrix")
 singular()
-  for m in [matrix(1, 2, 2, 4, 0, 0), matrix(0, 0, 0, 0, 0, 0), scalingMatrix(0, 5), matrix(1, 0, 0, 0, 3, 3)]
+  for m in [
+    matrix(1, 2, 2, 4, 0, 0),
+    matrix(0, 0, 0, 0, 0, 0),
+    scalingMatrix(0, 5),
+    matrix(1, 0, 0, 0, 3, 3),
+  ]
     val e = failure(m.invert())
     assertEq(e.code, 5)
     assertEq(e.message, "invalid matrix (not invertible)")

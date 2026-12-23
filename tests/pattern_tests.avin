@@ -18,7 +18,7 @@ everyKind()
     made(solidRgb(1, 0, 0)),
     made(solidRgba(0, 1, 0, 0.5)),
     made(linearGradient(0, 0, 10, 0)),
-    made(radialGradient(5, 5, 0, 5, 5, 5))
+    made(radialGradient(5, 5, 0, 5, 5, 5)),
   ]
     assertEq(code(p.status()), 0)
     assertEq(p.referenceCount(), 1)
@@ -54,7 +54,9 @@ errorPatternSource()
   cr.setSource(p)
   assertEq(code(cr.status()), 14)
 
-@test("opaque gradient stops cover the surface, and a stop with no alpha leaves part of it transparent")
+@test(
+  "opaque gradient stops cover the surface, and a stop with no alpha leaves part of it transparent"
+)
 gradientsPainted()
   assertEq(painted("linear", cr ->
     val g = made(linearGradient(0, 0, 8, 0))
@@ -93,7 +95,7 @@ patternOutlivesHandle()
 @test("a pattern set on many contexts is referenced by each, and given back as each goes")
 sharedPattern()
   val g = made(linearGradient(0, 0, 1, 0))
-  val contexts = (0 ..< 10).map(_ -> canvas(2, 2)).toVector
+  val contexts = (0..<10).map(_ -> canvas(2, 2)).toVector
   contexts.foreach(cr -> cr.setSource(g))
   assertEq(g.referenceCount(), 11)
   contexts.foreach(cr -> cr.close())

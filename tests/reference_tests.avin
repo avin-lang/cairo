@@ -4,8 +4,8 @@ module tests
 // squares over a black cross, and `tagged.pdf`, a two-page document with metadata, structure tags, an
 // outline and page labels.
 import dev.avinlang.cairo.{
-  Author, Bold, CairoError, CreateDate, Keywords, OutlineFlags, PdfVersion, Regular, Subject, Title, V14, V17,
-  outlineRoot, pdfSurface
+  Author, Bold, CairoError, CreateDate, Keywords, OutlineFlags, PdfVersion, Regular, Subject, Title,
+  V14, V17, outlineRoot, pdfSurface
 }
 
 // The reference program's `setsourcergba.png`, written to `path`.
@@ -54,7 +54,12 @@ private tagged(path: string, version: PdfVersion) -> Result[unit, CairoError] =
   cr.showText("Second page.")
   cr.tagEnd("P")
   cr.tagEnd("Document")
-  val chapter = pdf.addOutline(outlineRoot, "Cover", "page=1", OutlineFlags(open = true, bold = true))
+  val chapter = pdf.addOutline(
+    outlineRoot,
+    "Cover",
+    "page=1",
+    OutlineFlags(open = true, bold = true),
+  )
   pdf.addOutline(chapter, "Second page", "page=2 pos=[72 100]")
   cr.status()?
   cr.close()
@@ -67,7 +72,9 @@ taggedPdf()
   assert(textOf(path).startsWith("%PDF-1.7\n"))
   assert(textOf(path).endsWith("%%EOF\n"))
 
-@test("tagged.pdf written as PDF 1.4 shows its metadata, structure, outline and labels in its bytes")
+@test(
+  "tagged.pdf written as PDF 1.4 shows its metadata, structure, outline and labels in its bytes"
+)
 taggedPdfContents()
   val path = s"${scratch()}/tagged-14.pdf"
   made(tagged(path, V14))
@@ -87,6 +94,6 @@ taggedPdfContents()
     "/Title (Cover)",
     "/Title (Second page)",
     "/P (Cover)",
-    "/MediaBox [ 0 0 612 792 ]"
+    "/MediaBox [ 0 0 612 792 ]",
   ]
     assert(text.contains(part), part)

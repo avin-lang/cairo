@@ -5,8 +5,8 @@ module tests
 import avin.fs
 
 import dev.avinlang.cairo.{
-  A1, A8, Argb32, CairoError, Format, Rgb16565, Rgb24, Rgb30, Rgb96f, Rgba128f, Surface, formatStrideForWidth,
-  imageSurface
+  A1, A8, Argb32, CairoError, Format, Rgb16565, Rgb24, Rgb30, Rgb96f, Rgba128f, Surface,
+  formatStrideForWidth, imageSurface
 }
 
 @test("an image surface is made in every format, its size, stride and format read back")
@@ -28,11 +28,16 @@ sizeBoundaries()
   assertEq(wide.width(), 32767)
   assertEq(wide.stride(), 32768)
 
-@test("a negative size, or one past 32767, is Err with Cairo's code and description, the failed surface closed")
+@test(
+  "a negative size, or one past 32767, is Err with Cairo's code and description, the failed surface closed"
+)
 invalidSizes()
   val e = failure(imageSurface(Argb32, -1, 10))
   assertEq(e.code, 32)
-  assertEq(e.message, "invalid value (typically too big) for the size of the input (surface, pattern, etc.)")
+  assertEq(
+    e.message,
+    "invalid value (typically too big) for the size of the input (surface, pattern, etc.)",
+  )
   assertEq(code(imageSurface(Argb32, 10, -1)), 32)
   assertEq(code(imageSurface(Argb32, 32768, 1)), 32)
   assertEq(code(imageSurface(Argb32, 1, 32768)), 32)
@@ -40,7 +45,9 @@ invalidSizes()
 
 // Cairo writes alpha with colour (type 6), colour alone (2), and alpha alone as 8-bit grey (0),
 // widening A1's single bits.
-@test("writeToPng writes a PNG file whose header gives the surface's size and a colour type for its format")
+@test(
+  "writeToPng writes a PNG file whose header gives the surface's size and a colour type for its format"
+)
 pngFiles()
   val dir = scratch()
   for (f, colour) in [
@@ -48,7 +55,7 @@ pngFiles()
     (Rgb24, "depth 8 colour 2"),
     (A8, "depth 8 colour 0"),
     (A1, "depth 8 colour 0"),
-    (Rgb16565, "depth 8 colour 2")
+    (Rgb16565, "depth 8 colour 2"),
   ]
     val path = s"$dir/$f.png"
     made(made(imageSurface(f, 31, 17)).writeToPng(path))
@@ -95,7 +102,9 @@ finishedImage()
 
 // Cairo's context holds two references to its surface, as the target it draws on and as the one it
 // was made with; the Avin context's keep holds a third.
-@test("the handle holds one reference, a context two and the context's keep another, given back when the context goes")
+@test(
+  "the handle holds one reference, a context two and the context's keep another, given back when the context goes"
+)
 references()
   val s = made(imageSurface(Argb32, 4, 4))
   assertEq(s.referenceCount(), 1)

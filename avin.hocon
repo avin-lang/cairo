@@ -5,7 +5,7 @@ package {
 }
 
 dependencies {
-  freetype { git = "github.com/avin-lang/freetype", rev = "6a73d73836d1cd2d1738009caf9309d2bfae01a9" }
+  freetype { git = "github.com/avin-lang/freetype", rev = "5dffea8befb22d96614d0c1348f04ac3d4b760ed" }
 }
 
 c-libraries {
@@ -23,6 +23,13 @@ c-libraries {
     pkg-config = "cairo-svg"
     headers    = ["<cairo-svg.h>"]
     install    = "Cairo 1.18 with its SVG surface: `brew install cairo`; Debian's libcairo2-dev"
+  }
+  cairo-mime {
+    pkg-config = "cairo"
+    sources    = ["c/avin_cairo_mime.c"]
+    include    = ["c"]
+    headers    = ["avin_cairo_mime.h"]
+    install    = "Cairo 1.18: `brew install cairo`; Debian's libcairo2-dev"
   }
   cairo-ft {
     pkg-config = "cairo-ft"

@@ -63,9 +63,15 @@ class Pattern
 private rgbRaw(red: real, green: real, blue: real) -> Pattern
 
 // A pattern of one opaque colour; each component from 0 to 1.
-solidRgb(red: real, green: real, blue: real) -> Result[Pattern, CairoError] = patternChecked(rgbRaw(red, green, blue))
+solidRgb(
+    red: real,
+    green: real,
+    blue: real,
+) -> Result[Pattern, CairoError] = patternChecked(rgbRaw(red, green, blue))
 
-@c("cairo_pattern_t *cairo_pattern_create_rgba(double red, double green, double blue, double alpha)")
+@c(
+  "cairo_pattern_t *cairo_pattern_create_rgba(double red, double green, double blue, double alpha)"
+)
 private rgbaRaw(red: real, green: real, blue: real, alpha: real) -> Pattern
 
 // A pattern of one colour with an alpha; each from 0 to 1.
@@ -82,7 +88,14 @@ linearGradient(x0: real, y0: real, x1: real, y1: real) -> Result[Pattern, CairoE
 @c(
   "cairo_pattern_t *cairo_pattern_create_radial(double cx0, double cy0, double radius0, double cx1, double cy1, double radius1)"
 )
-private radialRaw(cx0: real, cy0: real, radius0: real, cx1: real, cy1: real, radius1: real) -> Pattern
+private radialRaw(
+    cx0: real,
+    cy0: real,
+    radius0: real,
+    cx1: real,
+    cy1: real,
+    radius1: real,
+) -> Pattern
 
 // A gradient between the circle about (`cx0`, `cy0`) of `radius0` and the one about (`cx1`, `cy1`) of
 // `radius1`, with no colour stops yet.
@@ -92,7 +105,7 @@ radialGradient(
     radius0: real,
     cx1: real,
     cy1: real,
-    radius1: real
+    radius1: real,
 ) -> Result[Pattern, CairoError] =
   patternChecked(radialRaw(cx0, cy0, radius0, cx1, cy1, radius1))
 
@@ -102,7 +115,9 @@ private surfacePatternRaw(surface: Surface) -> Pattern
 // A pattern painting what `surface` holds, its corner at the origin of the pattern's own space;
 // `setMatrix` places and scales it, and `setExtend` says what lies outside it. The pattern holds
 // the surface by Cairo's count. A surface in error is `Err`.
-surfacePattern(surface: Surface) -> Result[Pattern, CairoError] = patternChecked(surfacePatternRaw(surface))
+surfacePattern(surface: Surface) -> Result[Pattern, CairoError] = patternChecked(
+  surfacePatternRaw(surface)
+)
 
 // A pattern just made, or the failure it holds, the pattern closed.
 private patternChecked(made: Pattern) -> Result[Pattern, CairoError] = made.status() match

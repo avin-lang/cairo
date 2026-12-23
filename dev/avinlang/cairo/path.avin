@@ -99,6 +99,6 @@ private rectanglesOf(d: RectangleListData) -> Result[Vector[Rectangle], CairoErr
   if code != 0 then Err(cairoError(code))
   else
     var out: Vector[Rectangle] = []
-    for i in 0 ..< d.count()
+    for i in 0..<d.count()
       out = out :+ Rectangle(d.x(i), d.y(i), d.width(i), d.height(i))
     Ok(out)

@@ -146,7 +146,9 @@ translation()
   cr.translate(-100, 0)
   assert(cr.inFill(5, 5))
 
-@test("scale stretches the user's coordinates, by a different factor on each axis and by a negative one")
+@test(
+  "scale stretches the user's coordinates, by a different factor on each axis and by a negative one"
+)
 scaling()
   val cr = canvas(100, 100)
   cr.rectangle(0, 0, 10, 10)
@@ -192,7 +194,9 @@ singularScale()
   assertEq(e.message, "invalid matrix (not invertible)")
 
 // Cairo lends a failed context's caller a surface in error rather than the one it drew on.
-@test("a failed context lends a surface in error, and its own surface is unharmed and still written")
+@test(
+  "a failed context lends a surface in error, and its own surface is unharmed and still written"
+)
 failedContextSurface()
   val s = made(imageSurface(Argb32, 10, 10))
   val cr = made(s.context())
@@ -208,7 +212,9 @@ failedContextSurface()
 
 // Cairo writes an ARGB32 surface every pixel of which is opaque as a PNG of colour alone (type 2),
 // and one with any transparency with alpha (type 6): the header tells whether a paint covered it.
-@test("painting covers the surface with opaque pixels, and a fill of part of it leaves the rest transparent")
+@test(
+  "painting covers the surface with opaque pixels, and a fill of part of it leaves the rest transparent"
+)
 coverage()
   val dir = scratch()
   val blank = canvas(8, 8)
@@ -348,7 +354,9 @@ finishedSurface()
     Err(e) -> assertEq(e.code, 12)
 
 // A context whose surface's handle went out of reach as soon as it was made.
-private orphan(width: int, height: int) -> Context = made(made(imageSurface(Argb32, width, height)).context())
+private orphan(width: int, height: int) -> Context = made(
+  made(imageSurface(Argb32, width, height)).context()
+)
 
 @test("a context keeps its surface after the surface's handle is closed, and draws into it")
 keepsClosedSurface()
@@ -377,7 +385,7 @@ keepsCollectedSurface()
 
 @test("a thousand contexts and surfaces made and dropped are given back by their finalizers")
 manyDropped()
-  for i in 0 ..< 1000
+  for i in 0..<1000
     val cr = orphan(1 + i rem 7, 1 + i rem 5)
     cr.paint()
     assertEq(code(cr.status()), 0)

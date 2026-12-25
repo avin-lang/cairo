@@ -15,11 +15,11 @@ The package finds Cairo with `pkg-config` (the modules `cairo`, `cairo-pdf`, `ca
 
 ## Using it
 
-The package needs Avin 0.0.82 or later. Name it in your package's `avin.hocon`:
+The package needs Avin 0.0.83 or later. Name it in your package's `avin.hocon`:
 
 ```hocon
 dependencies {
-  cairo { git = "github.com/avin-lang/cairo", version = "0.1.3" }
+  cairo { git = "github.com/avin-lang/cairo", version = "0.1.4" }
 }
 ```
 
@@ -116,6 +116,37 @@ main(args: Vector[string])
     Err(e) -> println(s"cairo: ${e.message}")
 ```
 
+## A photograph in a document
+
+A PDF that holds a JPEG file byte for byte, not compressed a second time. The file is attached to an
+image surface of its size, whose pixels are drawn only where the data cannot be embedded:
+
+```avin
+import avin.c.ByteView
+
+import dev.avinlang.cairo.{
+  CairoError, Rgb24, Status, Success, imageSurface, mimeJpeg, pdfSurfaceTo
+}
+
+photoPdf(jpeg: Array[byte], width: int, height: int) -> Result[Array[byte], CairoError] =
+  val image = imageSurface(Rgb24, width, height)?
+  image.setMimeData(mimeJpeg, jpeg)?
+  val out = Buffer[byte]()
+
+  collect(chunk: ByteView) -> Status =
+    out.appendAll(chunk.copy())
+    Success
+
+  val pdf = pdfSurfaceTo(collect, 595, 842)?
+  val cr = pdf.context()?
+  cr.setSourceSurface(image, 72, 72)
+  cr.paint()
+  cr.showPage()
+  cr.status()?
+  pdf.finish()?
+  Ok(out.toArray())
+```
+
 ## What is bound
 
 - **Surfaces**: `imageSurface(format, width, height)`, `pdfSurface(path, width, height)` and
@@ -131,6 +162,11 @@ main(args: Vector[string])
   surface read back from one (`Err` for bytes that are not a PNG image); and a PDF
   surface's `restrictToVersion`, `setSize`, `setMetadata`, `setCustomMetadata`, `setPageLabel`,
   `setThumbnailSize` and `addOutline`. `formatStrideForWidth` gives the row stride of any format.
+- **Encoded images on a surface**: `setMimeData(type, bytes)` attaches a JPEG file (`mimeJpeg`), or
+  data of type `mimeJp2`, `mimePng`, `mimeUri` or `mimeUniqueId`, which a PDF or SVG surface embeds as it
+  is where the surface is painted on it; `mimeData` reads it back, `clearMimeData` takes it away and
+  `supportsMimeType` says what a surface can embed. Cairo has a copy of its own, freed when the last
+  thing using it is done. Drawing on the surface drops the data.
 - **Contexts**, made by `Surface.context()`: `save` and `restore`; `setSourceRgb`, `setSourceRgba`,
   `setSource` and `source`; `setLineWidth` and `lineWidth`; the path (`newPath`, `moveTo`, `lineTo`,
   `rectangle`, `arc`, `closePath`, `hasCurrentPoint`, `inFill`, `inStroke`); `stroke`, `fill` and

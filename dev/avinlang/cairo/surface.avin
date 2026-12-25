@@ -164,7 +164,9 @@ class Surface
   deviceScale() -> (real, real)
 
   // Moves what is drawn on the surface from now on by (`x`, `y`) device units.
-  @c("void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)")
+  @c(
+    "void cairo_surface_set_device_offset(cairo_surface_t *self, double x_offset, double y_offset)"
+  )
   setDeviceOffset(x: real, y: real)
 
   // The offset `setDeviceOffset` gave; (0, 0) to begin with.
@@ -184,7 +186,9 @@ class Surface
   @c("void cairo_surface_show_page(cairo_surface_t *self)")
   showPage()
 
-  @c("void cairo_pdf_surface_restrict_to_version(cairo_surface_t *self, cairo_pdf_version_t version)")
+  @c(
+    "void cairo_pdf_surface_restrict_to_version(cairo_surface_t *self, cairo_pdf_version_t version)"
+  )
   private restrictRaw(version: int)
 
   // Restricts a PDF surface to a version of PDF, which its document's header names. Called before

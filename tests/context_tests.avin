@@ -146,7 +146,9 @@ translation()
   cr.translate(-100, 0)
   assert(cr.inFill(5, 5))
 
-@test("scale stretches the user's coordinates, by a different factor on each axis and by a negative one")
+@test(
+  "scale stretches the user's coordinates, by a different factor on each axis and by a negative one"
+)
 scaling()
   val cr = canvas(100, 100)
   cr.rectangle(0, 0, 10, 10)
@@ -192,7 +194,9 @@ singularScale()
   assertEq(e.message, "invalid matrix (not invertible)")
 
 // Cairo lends a failed context's caller a surface in error rather than the one it drew on.
-@test("a failed context lends a surface in error, and its own surface is unharmed and still written")
+@test(
+  "a failed context lends a surface in error, and its own surface is unharmed and still written"
+)
 failedContextSurface()
   val s = made(imageSurface(Argb32, 10, 10))
   val cr = made(s.context())

@@ -231,7 +231,9 @@ singularTransform()
   assertEq(cr.statusKind(), Status.InvalidMatrix)
   assertEq(failure(cr.status()).code, 5)
 
-@test("a 10 by 10 rectangle's extents: fill and path are its corners, stroke adds half the line width")
+@test(
+  "a 10 by 10 rectangle's extents: fill and path are its corners, stroke adds half the line width"
+)
 rectangleExtents()
   val cr = canvas(40, 40)
   cr.rectangle(0, 0, 10, 10)
@@ -252,7 +254,9 @@ emptyAndScaledExtents()
   assertEq(cr.fillExtents(), (1.0, 2.0, 4.0, 6.0))
   assertEq(cr.pathExtents(), (1.0, 2.0, 4.0, 6.0))
 
-@test("clip extents are the surface until a clip narrows them, and in_clip, clip and reset_clip agree")
+@test(
+  "clip extents are the surface until a clip narrows them, and in_clip, clip and reset_clip agree"
+)
 clipping()
   val cr = canvas(20, 20)
   assertEq(cr.clipExtents(), (0.0, 0.0, 20.0, 20.0))

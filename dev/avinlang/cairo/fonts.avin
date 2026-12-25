@@ -56,7 +56,9 @@ class FontOptions
   @c("unsigned long cairo_font_options_hash(const cairo_font_options_t *self)")
   hash() -> long
 
-  @c("void cairo_font_options_set_antialias(cairo_font_options_t *self, cairo_antialias_t antialias)")
+  @c(
+    "void cairo_font_options_set_antialias(cairo_font_options_t *self, cairo_antialias_t antialias)"
+  )
   setAntialias(antialias: Antialias)
 
   @c("cairo_antialias_t cairo_font_options_get_antialias(const cairo_font_options_t *self)")
@@ -65,7 +67,9 @@ class FontOptions
   @c("void cairo_font_options_set_subpixel_order(cairo_font_options_t *self, cairo_subpixel_order_t subpixel_order)")
   setSubpixelOrder(order: SubpixelOrder)
 
-  @c("cairo_subpixel_order_t cairo_font_options_get_subpixel_order(const cairo_font_options_t *self)")
+  @c(
+    "cairo_subpixel_order_t cairo_font_options_get_subpixel_order(const cairo_font_options_t *self)"
+  )
   subpixelOrder() -> SubpixelOrder
 
   @c("void cairo_font_options_set_hint_style(cairo_font_options_t *self, cairo_hint_style_t hint_style)")

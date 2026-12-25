@@ -13,7 +13,9 @@ import dev.avinlang.cairo.{
 // How many times `part` occurs in `text`.
 occurrences(text: string, part: string) -> int = text.split(part).length - 1
 
-@test("each PDF version is named as its header writes it, and a restricted document's header says it")
+@test(
+  "each PDF version is named as its header writes it, and a restricted document's header says it"
+)
 pdfVersions()
   val dir = scratch()
   for (v, name) in [(V14, "1.4"), (V15, "1.5"), (V16, "1.6"), (V17, "1.7")]
@@ -51,7 +53,9 @@ pdfSizes()
   made(made(pdfSurface(s"$dir/zero.pdf", 0, 0)).finish())
   made(made(pdfSurface(s"$dir/negative.pdf", -5, 100)).finish())
 
-@test("drawing on a finished PDF surface is the context's failure, and the document is left as it was")
+@test(
+  "drawing on a finished PDF surface is the context's failure, and the document is left as it was"
+)
 drawAfterFinish()
   val path = s"${scratch()}/done.pdf"
   val pdf = made(pdfSurface(path, 100, 100))

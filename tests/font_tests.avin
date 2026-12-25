@@ -92,7 +92,9 @@ scaledCtm()
   assertEq(font.ctm(), scalingMatrix(2, 3))
   assertEq(font.scaleMatrix(), scalingMatrix(20, 30))
 
-@test("a scaled font's face is a handle of its own, and the context's scaled font and face are lent")
+@test(
+  "a scaled font's face is a handle of its own, and the context's scaled font and face are lent"
+)
 scaledFace()
   val face = made(toyFontFace("sans-serif"))
   val font = made(scaledFont(face, scalingMatrix(12, 12), identityMatrix(), options()))
@@ -114,7 +116,9 @@ scaledSingular()
   assertEq(code(font.status()), 0)
   assertEq(font.textExtents("Hello").width, 0.0)
 
-@test("a scaled font's text extents grow with the string, and an empty glyph array measures nothing")
+@test(
+  "a scaled font's text extents grow with the string, and an empty glyph array measures nothing"
+)
 glyphExtentsOfNone()
   val font = made(scaledFont(
     made(toyFontFace("sans-serif")),

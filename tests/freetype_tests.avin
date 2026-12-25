@@ -92,7 +92,9 @@ faceKept()
   assertEq(cr.statusKind(), Success)
   assert(ink(surface) > 50)
 
-@test("a scaled font keeps the font face and its FreeType face after the font face's handle is closed")
+@test(
+  "a scaled font keeps the font face and its FreeType face after the font face's handle is closed"
+)
 scaledFontKeepsFace()
   val face = open(ptSansPath)
   val index = long(face.charIndex('M'))

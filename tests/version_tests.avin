@@ -25,7 +25,9 @@ strides()
   assertEq(formatStrideForWidth(Rgb96f, 1), Some(12))
   assertEq(formatStrideForWidth(Rgba128f, 1), Some(16))
 
-@test("a width of 0 has no stride, and a negative width or one too wide for an int row has none at all")
+@test(
+  "a width of 0 has no stride, and a negative width or one too wide for an int row has none at all"
+)
 strideBoundaries()
   assertEq(formatStrideForWidth(Argb32, 0), Some(0))
   assertEq(formatStrideForWidth(Argb32, -1), None)

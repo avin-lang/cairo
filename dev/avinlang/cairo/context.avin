@@ -46,7 +46,9 @@ class Context
   setSourceRgb(red: real, green: real, blue: real)
 
   // Paints with a colour and an alpha from now on; each from 0 to 1.
-  @c("void cairo_set_source_rgba(cairo_t *self, double red, double green, double blue, double alpha)")
+  @c(
+    "void cairo_set_source_rgba(cairo_t *self, double red, double green, double blue, double alpha)"
+  )
   setSourceRgba(red: real, green: real, blue: real, alpha: real)
 
   // Paints with `pattern` from now on, which the context holds a reference to.

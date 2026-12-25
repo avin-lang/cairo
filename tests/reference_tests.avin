@@ -68,7 +68,9 @@ taggedPdf()
   assert(textOf(path).startsWith("%PDF-1.7\n"))
   assert(textOf(path).endsWith("%%EOF\n"))
 
-@test("tagged.pdf written as PDF 1.4 shows its metadata, structure, outline and labels in its bytes")
+@test(
+  "tagged.pdf written as PDF 1.4 shows its metadata, structure, outline and labels in its bytes"
+)
 taggedPdfContents()
   val path = s"${scratch()}/tagged-14.pdf"
   made(tagged(path, V14))

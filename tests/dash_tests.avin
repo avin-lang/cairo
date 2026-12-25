@@ -70,7 +70,9 @@ savedState()
   assertEq(dashes, outer)
   assertEq(offset, 0.5)
 
-@test("a pattern Cairo refuses is a failure the context keeps, and a context in error reads as solid")
+@test(
+  "a pattern Cairo refuses is a failure the context keeps, and a context in error reads as solid"
+)
 refused()
   val cr = canvas(10, 10)
   cr.setDash([2.0, 3.0])

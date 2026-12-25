@@ -65,7 +65,9 @@ solidRgb(
     blue: real,
 ) -> Result[Pattern, CairoError] = patternChecked(rgbRaw(red, green, blue))
 
-@c("cairo_pattern_t *cairo_pattern_create_rgba(double red, double green, double blue, double alpha)")
+@c(
+  "cairo_pattern_t *cairo_pattern_create_rgba(double red, double green, double blue, double alpha)"
+)
 private rgbaRaw(red: real, green: real, blue: real, alpha: real) -> Pattern
 
 // A pattern of one colour with an alpha; each from 0 to 1.

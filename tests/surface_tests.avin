@@ -130,7 +130,9 @@ flushAndShowPage()
   s.showPage()
   assertEq(code(s.status()), 0)
 
-@test("close() gives the reference back once, when no context is left, and closing again does nothing")
+@test(
+  "close() gives the reference back once, when no context is left, and closing again does nothing"
+)
 closeTwice()
   val s = made(imageSurface(Argb32, 1, 1))
   val cr = made(s.context())
